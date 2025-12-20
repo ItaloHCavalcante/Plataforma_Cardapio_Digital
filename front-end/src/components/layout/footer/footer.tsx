@@ -24,6 +24,7 @@ const Footer = () => {
               xs={12} 
               sm={4} 
               md={4}
+              mb={2}
               sx={{
                 display: 'flex',
                 flexDirection: 'column',
@@ -43,7 +44,7 @@ const Footer = () => {
 
         
         {/* Linha Divisória */}
-        <Box sx={{ pt: 4, borderTop: '1px solid rgba(255, 255, 255, 0.1)' }}>
+        <Box sx={{ pt: 4, borderTop: '1px solid rgba(255, 255, 255, 0.1)'}}>
           <Typography variant="body2" align="center">
             Desenvolvido por Miguel Araújo e Italo Henrique.
           </Typography>

@@ -96,29 +96,7 @@ const Login = () => {
                 />
             </Link>
 
-            {/* Thema do site  */}
-            <Box
-                component="img"
-                src={thema}
-                alt="mudar tema"
-                sx={{
-                    position: 'absolute',
-                    top: '8%',
-                    right: '6%',        
-                    zIndex: 100,          
-
-                    width: 45, 
-                    height: 40,
-                    boxShadow: 3, 
-                    cursor: 'pointer',
-                    borderRadius: '25%', 
-                    '&:hover': {
-                        opacity: 0.8,
-                        transform: 'scale(1.03)',
-                        transition: 'all 0.1s',
-                    }
-                }}
-            />
+            
 
                 {/* Formulário de Login  */}
             <Container component="main" maxWidth="xs" sx={{ mr: { xs: 2, sm: 4, md: 8 } }}>

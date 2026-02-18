@@ -1,9 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Typography, CircularProgress, Alert, Avatar } from '@mui/material';
+import { Box, Typography, CircularProgress, Alert, Avatar, ButtonBase } from '@mui/material';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import { Link as MuiRouterLink, useParams } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import Navbar from '../../components/layout/navbar/navbar';
+import { QRCodeSVG } from 'qrcode.react';
+import { Button } from '@mui/material';
+import QrCode2Icon from '@mui/icons-material/QrCode2';
+import EditIcon from '@mui/icons-material/Edit';
+import DownloadIcon from '@mui/icons-material/Download';
 import Paper from '@mui/material/Paper';
 import AddBoxIcon from '@mui/icons-material/AddBox';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
@@ -13,6 +18,8 @@ import { produtoService, type Produto } from '../../services/produtoService';
 import ModalFazerPedido from '../../components/ModalPedido/ModalFazerPedido'; 
 
 const API_BASE_URL = 'http://localhost:3000';
+
+
 
 const Restaurante = () => {
     const { id } = useParams<{ id: string }>();
@@ -30,6 +37,27 @@ const Restaurante = () => {
         if (!url) return undefined;
         if (url.startsWith('http')) return url;
         return `${API_BASE_URL}${url}`;
+    };
+
+    const downloadQRCode = (nome: string) => {
+        const svg = document.getElementById("qr-code-svg");
+        if (svg) {
+            const svgData = new XMLSerializer().serializeToString(svg);
+            const canvas = document.createElement("canvas");
+            const ctx = canvas.getContext("2d");
+            const img = new Image();
+            img.onload = () => {
+                canvas.width = img.width;
+                canvas.height = img.height;
+                ctx?.drawImage(img, 0, 0);
+                const pngFile = canvas.toDataURL("image/png");
+                const downloadLink = document.createElement("a");
+                downloadLink.download = `${nome}-qrcode.png`;
+                downloadLink.href = pngFile;
+                downloadLink.click();
+            };
+            img.src = "data:image/svg+xml;base64," + btoa(svgData);
+        }
     };
 
     useEffect(() => {
@@ -54,7 +82,7 @@ const Restaurante = () => {
     const userId = user?.usuarioId ? Number(user.usuarioId) : null;
     const donoId = restaurante?.usuarioId ? Number(restaurante.usuarioId) : null;
     const isDono = userId !== null && donoId !== null && userId === donoId;
-
+    
     // Função para abrir o modal de pedido
     const handleAbrirPedido = (produto: Produto) => {
         if (isDono) {
@@ -93,18 +121,63 @@ const Restaurante = () => {
                         <Typography variant="h4" fontWeight="bold">{restaurante.nome}</Typography>
                         <Typography color="text.secondary">{restaurante.endereco}</Typography>
                         <Typography variant="body1" sx={{ mt: 1 }}>{restaurante.descricao}</Typography>
-                    </Box>
 
-                    <Box sx={{ ml: '10vw', mr: 8, display: 'flex', flexDirection: 'column', alignItems:'center'}}>
+                        {/* Ações do dono do restaurante */}
+                        <Box sx={{ mt: 2, display: 'flex', alignItems: 'center', gap: 10 }}>
+                        
+
                         {isDono && (
                             <MuiRouterLink 
                                 to={`/restaurante/${restaurante.id}/adicionar-item`} 
                                 style={{ textDecoration: 'none', color: 'inherit', display: 'flex', flexDirection: 'column', alignItems:'center' }}
+                                
                             >
                                 <AddBoxIcon color="primary" sx={{ fontSize: 50 }}/>
                                 <Typography variant='subtitle2' color="primary" fontWeight="bold">Adicionar Prato</Typography>
                             </MuiRouterLink>
                         )}
+
+                        
+                        {isDono && (
+                            <MuiRouterLink 
+                                to={`/restaurante/${restaurante.id}/adicionar-item`} 
+                                style={{ textDecoration: 'none', color: 'inherit', display: 'flex', flexDirection: 'column', alignItems:'center' }}
+                                
+                            >
+                                <EditIcon color="primary" sx={{ fontSize: 35, mb: '1.3vh', mt: '1.2vh'}}/>
+                                <Typography variant='subtitle2' color="primary" fontWeight="bold">Editar Restaurante</Typography>
+                            </MuiRouterLink>
+                        )}
+
+                        {/* Gera QR Code para o dono do restaurante */}
+                        {isDono && (
+                            <Box sx={{ mt: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+
+                                <Box sx={{ p: 1, bgcolor: '#ffffffff', borderRadius:2, boxShadow: 2, height: '100%' }}>
+                                    <QRCodeSVG 
+                                        id="qr-code-svg"
+                                        value={window.location.href} 
+                                        size={30}
+                                        level={"H"}
+                                    />
+                                </Box>
+                                <Button
+                                    startIcon={<DownloadIcon sx={{ mt: -0.5 }}/>}
+                                    size="small"
+                                    onClick={() => restaurante && downloadQRCode(restaurante.nome)}
+                                    sx={{ fontSize: '0.8rem', mt: -1.6, color: "primary", fontWeight: "bold" }}
+                                >
+                                        Baixar QR Code
+                                </Button>
+                            </Box>
+                        )}
+
+                        </Box>
+                    </Box>
+
+                    <Box sx={{ ml: '10vw', mr: 8, display: 'flex', flexDirection: 'column', alignItems:'center'}}>
+
+                        
                     </Box>
                 </Box>
 

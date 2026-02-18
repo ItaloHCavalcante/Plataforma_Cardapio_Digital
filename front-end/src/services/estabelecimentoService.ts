@@ -52,5 +52,10 @@ export const estabelecimentoService = {
     buscarPorNome: async (nome: string) => {
         const response = await api.get(`/estabelecimentos/nome/${encodeURIComponent(nome)}`);
         return response.data;
-    }
+    },
+    
+    atualizar: async (id: number, dados: Partial<EstabelecimentoInput>) => {
+        const response = await api.put<Estabelecimento>(`/estabelecimentos/${id}`, dados);
+        return response.data;
+    },
 };

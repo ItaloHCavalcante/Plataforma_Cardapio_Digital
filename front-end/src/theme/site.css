@@ -187,13 +187,9 @@
 .result strong { padding-right: 0; }
 .app-shell h2.section-title { margin: 32px 0 18px; }
 
-.role-label { color: #ffb465; font-size: 14px; font-weight: 600; }
 .management { display: flex; flex-wrap: wrap; margin-top: 12px; gap: 6px; }
 .management .MuiButton-root { padding: 8px; font-size: 14px; background: #fff7ef; }
 .management .MuiButton-root:hover { background: #ffebd9; }
-@media (max-width: 1000px) {
-  .role-label { display: none; }
-}
 @media (max-width: 760px) {
   .profile .management { justify-content: center; }
 }
@@ -206,4 +202,32 @@
 .checkout .address-fields, .access .address-fields { grid-template-columns: 1fr; }
 @media (max-width: 520px) {
   .address-fields { grid-template-columns: 1fr; }
+}
+
+.order-filters { display: flex; gap: 6px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
+.order-filters button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px clamp(4px, 1.5vw, 20px);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.order-filters button[aria-pressed=true] { border-color: var(--accent); color: var(--ink); }
+.order-filters span { background: var(--line); border-radius: 16px; min-width: 24px; font-size: 14px; }
+.order-filters button[aria-pressed=true] span { background: var(--accent); }
+.ticket time { display: block; font-size: 14px; color: var(--muted); margin-top: 6px; }
+.ticket small[data-status="CONCLUIDO"] { background: #dcf5e8; color: #155e41; }
+.ticket small[data-status="EM_PREPARO"] { background: #e6effe; color: #234f8b; }
+.ticket li + li { margin-top: 8px; }
+.ticket li span:last-child, .ticket small { white-space: nowrap; }
+@media (max-width: 480px) {
+  .order-filters button { flex: 1; font-size: 14px; }
 }

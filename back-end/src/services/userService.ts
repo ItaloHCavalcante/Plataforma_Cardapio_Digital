@@ -6,6 +6,22 @@ import bcrypt from "bcryptjs";
 export type UsuarioSemSenha = Omit<Usuario, "senha">; //Não retornar a senha
 
 const usuarioService = {
+    async criarRestaurante(
+      responsavel: { nome: string; email: string; senha: string },
+      restaurante: { nome: string; cnpj: string; endereco: string; descricao: string },
+    ) {
+      return prisma.usuario.create({
+        data: {
+          nome: responsavel.nome,
+          email: responsavel.email,
+          senha: await bcrypt.hash(responsavel.senha, 10),
+          role: 'ROLE_RESTAURANTE',
+          estabelecimentos: { create: restaurante },
+        },
+        select: { id: true, email: true, role: true, estabelecimentos: { select: { id: true } } },
+      });
+    },
+
     salvarEndereco(usuarioId: number, endereco: Endereco) {
       return prisma.enderecoCliente.upsert({
         where: { usuarioId },

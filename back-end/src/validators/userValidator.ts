@@ -25,3 +25,12 @@ export const createUserSchema = z.object({
       .min(6, { message: 'A senha deve ter no mínimo 6 caracteres.' }),
   }),
 });
+export const cadastroRestauranteSchema = createUserSchema.shape.body.omit({ endereco: true }).extend({
+  nome: z.string().trim().min(3, 'Informe o nome do responsável.'),
+  restaurante: z.object({
+    nome: z.string().trim().min(1, 'Informe o nome do restaurante.'),
+    cnpj: z.string().trim().regex(/^\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}$/, 'Informe os 14 dígitos do CNPJ.'),
+    endereco: z.string().trim().min(1, 'Informe o endereço do restaurante.'),
+    descricao: z.string().trim().min(1, 'Descreva seu restaurante.'),
+  }).strict(),
+}).strict();

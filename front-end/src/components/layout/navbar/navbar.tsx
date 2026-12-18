@@ -22,16 +22,17 @@ export default function Navbar() {
   return <header className="topbar">
     <nav className="wrap" aria-label="Principal">
       <Link to="/dashboard"><img src={logo} alt="Cardapiu" /></Link>
-      <span className="role-label">{perfil}</span>
       <form role="search" action="/search">
         <input key={query} name="q" defaultValue={query} type="search" placeholder="Buscar restaurantes ou itens" aria-label="Buscar restaurantes ou itens" />
         <IconButton type="submit" aria-label="Buscar"><Search /></IconButton>
       </form>
+      {user?.role === 'ROLE_CLIENTE' && <IconButton component={Link} to="/meus-pedidos" color="inherit" aria-label="Meus pedidos" title="Meus pedidos"><Orders /></IconButton>}
       {loja && <IconButton component={Link} to="/comanda" color="inherit" aria-label="Comanda" title="Comanda"><Orders /></IconButton>}
       {user?.role === 'ROLE_CLIENTE' && <IconButton component={Link} to="/finalizar-pedido" color="inherit" aria-label="Carrinho" title="Carrinho"><Cart /></IconButton>}
       <IconButton color="inherit" aria-label="Minha conta" aria-haspopup="menu" aria-expanded={!!anchor} onClick={e => setAnchor(e.currentTarget)}><Account /></IconButton>
       <Menu anchorEl={anchor} open={!!anchor} onClose={() => setAnchor(null)} onClick={() => setAnchor(null)}>
         {user?.email && <MenuItem disabled>{perfil} · {user.email}</MenuItem>}
+        {user?.role === 'ROLE_CLIENTE' && <MenuItem component={Link} to="/meus-pedidos"><Orders />Meus pedidos</MenuItem>}
         {user?.role === 'ROLE_CLIENTE' && <MenuItem component={Link} to="/meu-endereco"><Place />Meu endereço</MenuItem>}
         {loja && <MenuItem component={Link} to="/cadastro-restaurante"><Store />Cadastrar restaurante</MenuItem>}
         {loja && <MenuItem component={Link} to="/comanda"><Orders />Comanda</MenuItem>}

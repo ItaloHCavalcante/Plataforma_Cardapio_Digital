@@ -1,8 +1,9 @@
+import { Prisma } from '../../generated/prisma';
 import { Request, Response } from "express";
 import usuarioService, { UsuarioSemSenha } from "../services/userService";
 import { getUsuarioProfileService } from "../services/userService";
 import { ZodError } from "zod";
-import { createUserSchema, enderecoSchema } from "../validators/userValidator";
+import { cadastroRestauranteSchema, createUserSchema, enderecoSchema } from "../validators/userValidator";
 import { gerarToken } from "../controllers/jwt";
 
 
@@ -12,6 +13,26 @@ interface AuthRequest extends Request {
 }
 
 const usuarioController = {
+    async createRestaurante(req: Request, res: Response) {
+        const dados = cadastroRestauranteSchema.safeParse(req.body);
+        if (!dados.success) {
+            return res.status(400).json({ message: dados.error.issues[0].message });
+        }
+        const { restaurante, ...responsavel } = dados.data;
+        try {
+            const usuario = await usuarioService.criarRestaurante(responsavel, restaurante);
+            return res.status(201).json({
+                token: gerarToken(usuario),
+                restauranteId: usuario.estabelecimentos[0].id,
+            });
+        } catch (error) {
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+                return res.status(409).json({ message: 'Este e-mail já está cadastrado. Entre na conta ou use outro e-mail.' });
+            }
+            return res.status(500).json({ message: 'Não foi possível cadastrar o restaurante.' });
+        }
+    },
+
     async salvarEndereco(req: Request, res: Response) {
         const endereco = enderecoSchema.safeParse(req.body);
         if (!endereco.success) {

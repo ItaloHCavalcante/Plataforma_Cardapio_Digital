@@ -62,7 +62,7 @@ export default function Apresentation() {
           <div className="home-wrap">
             <h1>Transforme seu<br /> negócio com o <em>Cardapiu</em></h1>
             <p>Crie seu cardápio digital, atualize preços e receba pedidos em um só lugar.</p>
-            <Link className="home-start" to={signed ? '/dashboard' : '/login'}>
+            <Link className="home-start" to={user?.role === 'ROLE_RESTAURANTE' ? '/cadastro-restaurante' : '/cadastro-parceiro'}>
               Começar agora <ArrowForward fontSize="small" />
             </Link>
           </div>

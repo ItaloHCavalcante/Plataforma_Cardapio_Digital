@@ -67,6 +67,14 @@ export class PedidoService {
                 data: itensComPedidoId,
             });
 
+            if (endereco) {
+                await tx.enderecoCliente.upsert({
+                    where: { usuarioId },
+                    create: { usuarioId, ...endereco },
+                    update: endereco,
+                });
+            }
+
             return pedido;
         });
 

@@ -23,7 +23,11 @@ Depois de editar o código, execute `docker compose up -d --build` novamente.
 
 ## Entregas
 
-O cliente pode informar o endereço ao criar a conta ou entrar em **Minha conta → Meu endereço**. Na finalização, selecione o endereço salvo ou preencha **Outro endereço para este pedido**. Essa opção não substitui o endereço do perfil.
+O cliente pode informar o endereço ao criar a conta ou entrar em **Minha conta → Meu endereço**. Na finalização, selecione o endereço salvo ou preencha **Usar outro endereço**. Ao confirmar a compra, o endereço informado passa a ser o padrão do cliente. Se a compra falhar, o perfil permanece igual.
+
+### Acompanhamento e histórico
+
+Em **Meus pedidos**, o cliente acompanha pedidos pendentes e em preparo. Em **Comanda**, o restaurante pode iniciar o preparo ou concluir um pedido. Os dois perfis têm uma aba de concluídos com os itens, o valor e o endereço registrados na compra. As listas são atualizadas a cada dez segundos.
 
 A API recebe o objeto abaixo em `PUT /api/usuarios/profile/endereco` e o devolve no campo `endereco` de `GET /api/usuarios/profile`. Use o token do cliente.
 
@@ -47,11 +51,11 @@ Abra `http://192.168.1.20:5173` com o IP escolhido e gere o código novamente. O
 
 ## Perfis de teste
 
-O cadastro público cria clientes. Entre em `/login` e use o menu da conta para sair antes de alternar entre perfis. Use perfis de navegador separados para testar simultaneamente.
+“Criar conta” cadastra clientes. “Começar agora” abre o cadastro do responsável e do restaurante. A conta de restaurante é independente e precisa de um e-mail próprio. Entre em `/login` e use o menu da conta para sair antes de alternar entre perfis. Use perfis de navegador separados para testar simultaneamente.
 
 | Perfil | Conta local | Acesso |
 | --- | --- | --- |
-| ROLE_CLIENTE | cliente@example.com | Buscar restaurantes e pratos, montar carrinho, pedir e consultar os próprios pedidos pela API |
+| ROLE_CLIENTE | cliente@example.com | Buscar restaurantes e pratos, montar carrinho, pedir e acompanhar os próprios pedidos |
 | ROLE_RESTAURANTE | restaurante@example.com | Gerenciar apenas os próprios restaurantes, itens, pedidos e estatísticas. A carga inicial associa o Brasa do Mucuripe a esta conta |
 | ROLE_ADMIN | admin@example.com | Consultar o catálogo e excluir qualquer restaurante ou prato com confirmação |
 

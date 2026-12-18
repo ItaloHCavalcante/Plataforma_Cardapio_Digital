@@ -1,3 +1,7 @@
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.home) { scroll-behavior: smooth; }
+}
+
 .home {
   --orange: #ff901e;
   --dark: #14110f;
@@ -97,7 +101,7 @@
 .home .aumento-nas-vendas div { display: flex; align-items: center; justify-content: space-between; font-weight: bold; }
 .home footer .home-wrap { justify-content: space-between; font-size: 14px; font-weight: 400; color: #e3d8cf; padding-block: 32px; }
 @media (max-width: 950px) {
-  .home nav a[href="#vantagens"] { display: none; }
+  .home nav { flex-wrap: wrap; }
   .home-hero { background-size: cover, cover; background-position: center; }
   .home-grid { gap: 12px; }
 }

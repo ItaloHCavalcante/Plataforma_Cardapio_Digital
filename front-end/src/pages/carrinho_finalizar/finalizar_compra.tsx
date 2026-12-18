@@ -37,8 +37,7 @@ export default function FinalizarPedido() {
         itens: items.map(i => ({ produtoId: i.id, quantidade: i.quantidade })),
       });
       carrinhoService.limparCarrinho();
-      alert('Pedido realizado com sucesso!');
-      navigate('/dashboard');
+      navigate('/meus-pedidos', { replace: true });
     } catch (e) {
       setError((isAxiosError(e) && e.response?.data?.message) || 'Erro ao processar o pedido. Tente novamente.');
     } finally {
@@ -75,12 +74,12 @@ export default function FinalizarPedido() {
               <div>{salvo.bairro}, {salvo.cidade}</div>
               <Link to="/meu-endereco?voltar=carrinho">Editar endereço salvo</Link>
             </div>
-            <FormControlLabel value="outro" control={<Radio />} label="Outro endereço para este pedido" />
+            <FormControlLabel value="outro" control={<Radio />} label="Usar outro endereço" />
           </RadioGroup> : erroPerfil
             ? <Alert severity="warning">Não foi possível consultar o perfil. Informe o endereço abaixo.</Alert>
             : <Link to="/meu-endereco?voltar=carrinho">Salvar um endereço no perfil</Link>}
           {(!salvo || outro) && <div className="fields">
-            <p>Este endereço será usado apenas neste pedido.</p>
+            <p>Ao confirmar o pedido, este será seu novo endereço padrão.</p>
             <CamposEndereco />
           </div>}
         </>}

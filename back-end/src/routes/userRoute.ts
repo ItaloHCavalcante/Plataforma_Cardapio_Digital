@@ -61,6 +61,7 @@ const userRoute = Router();
  */
 
 userRoute.post("/", usuarioController.createUsuario);
+userRoute.post("/restaurante", usuarioController.createRestaurante);
 
 userRoute.get("/profile", authMiddleware, getUsuarioProfileController);
 

@@ -7,11 +7,12 @@ import { PrivateRoute, PorPerfil } from './router/privateRoute';
 import Apresentation from './pages/apresentation/apresentation';
 import Dashboard from './pages/dashboard/dashboard';
 import Restaurante from './pages/perfil_Restaurante/restaurante';
+import CadastroParceiro from './pages/cadastroRestaurante/CadastroParceiro';
 import CadastroRestaurante from './pages/cadastroRestaurante/cadastroRestaurante';
 import Search from './pages/search/search';
 import AdicionarItem from './pages/AdicionarItemCardapio/AdicionarItemCardapio';
 import Finalizar_pedido from './pages/carrinho_finalizar/finalizar_compra';
-import Comanda from './pages/comanda/comanda';
+import Comanda, { MeusPedidos } from './pages/comanda/comanda';
 import Estatisticas from './pages/estatisticas/Estatisticas';
 
 
@@ -23,7 +24,8 @@ function App() {
           <Route path="/" element={<Navigate to="/home" replace />} />
           <Route path="/login" element={<Login />} />
           <Route path="/cadastro-usuario" element={<Cadastro />} />
-          <Route path="/home" element={<Apresentation />} />
+          <Route path="/cadastro-parceiro" element={<CadastroParceiro />} />
+          <Route path="/home"  element={<Apresentation />} />
      
 
           <Route element={<PrivateRoute />}>
@@ -32,6 +34,7 @@ function App() {
             <Route path="/search" element={<Search />} />
             <Route path="/restaurante/:id" element={<Restaurante />} />
             <Route element={<PorPerfil role="ROLE_CLIENTE" />}>
+              <Route path="/meus-pedidos" element={<MeusPedidos />} />
               <Route path="/meu-endereco" element={<MeuEndereco />} />
               <Route path="/finalizar-pedido"  element={<Finalizar_pedido />} />
             </Route>

@@ -1,0 +1,102 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #f4ede2; color: #33271d; font: 16px/1.5 Arial,sans-serif; }
+main { max-width: 860px; margin: auto; overflow-wrap: anywhere; }
+h1, h2, p { margin: 0; }
+h1, h2 { font-family: Georgia, 'Liberation Serif', serif; line-height: 1.08; }
+h1 { font-size: clamp(36px,6vw,62px); letter-spacing: -.035em; }
+h2 { font-size: 25px; }
+p { white-space: pre-line; margin-top: 8px; }
+img { display: block; object-fit: cover; }
+img[hidden] { display: none; }
+header { padding: 46px 6%; text-align: center; }
+header img { width: 104px; height: 104px; border-radius: 50%; margin: 0 auto 24px; }
+.marca { text-transform: uppercase; font: bold 12px Arial,sans-serif; letter-spacing: .3em; margin-bottom: 16px; }
+address { margin-top: 14px; font: normal 14px/1.5 Arial,sans-serif; }
+section { padding: 0 6%; }
+article { display: flex; align-items: center; gap: 22px; padding: 24px 0; border-bottom: 1px solid #d7cabb; }
+.texto { flex: 1; min-width: 0; }
+.linha { display: flex; gap: 8px 16px; justify-content: space-between; flex-wrap: wrap; align-items: baseline; }
+strong { font-size: 18px; font-variant-numeric: tabular-nums; }
+article p { font-size: 15px; }
+footer { display: grid; justify-items: center; gap: 28px; padding: 32px 0; font-weight: bold; }
+footer span { font-size: 13px; letter-spacing: .04em; }
+footer a { padding: 14px 28px; border-radius: 30px; color: white; background: #30231e; text-decoration: none; }
+
+/* Clássico — impressão econômica, com uma lista numerada. */
+.CLASSICO main { background: #fffdf6; }
+.CLASSICO header { border-top: 8px solid #802e23; }
+.CLASSICO h1, .CLASSICO strong, .CLASSICO .marca { color: #882f23; }
+.CLASSICO header img { border: 4px double #882f23; padding: 3px; }
+.CLASSICO section { margin-inline: 6%; padding: 0; border-top: 4px double #99745b; }
+.CLASSICO article { align-items: baseline; }
+.CLASSICO .numero { color: #956941; font: italic 22px Georgia,serif; }
+.CLASSICO article p { color: #665548; }
+
+/* Bistrô — capa panorâmica, fundo escuro e retratos dos pratos. */
+.BISTRO { background: #181612; color: #fff8ea; }
+.BISTRO header { position: relative; background: #29241f; isolation: isolate; padding-block: 72px; }
+.BISTRO header img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; z-index: -1; opacity: .28; }
+.BISTRO h1 { font-style: italic; }
+.BISTRO strong, .BISTRO .marca { color: #ffc36a; }
+.BISTRO article { border-color: #504332; }
+.BISTRO article img { width: 120px; height: 120px; border-radius: 50%; }
+.BISTRO article p { color: #ddd1c0; }
+.BISTRO footer a { background: #ffc36a; color: #24190e; }
+
+/* Galeria — vitrine com fotos em destaque. */
+.GALERIA { background: #eff3e9; color: #173e34; }
+.GALERIA header { text-align: left; display: flex; gap: 24px; align-items: center; }
+.GALERIA header div { min-width: 0; }
+.GALERIA header img { width: 26%; height: 165px; border-radius: 90px 90px 10px 10px; margin: 0; }
+.GALERIA h1, .GALERIA h2 { font-family: Arial,sans-serif; letter-spacing: -.045em; }
+.GALERIA section { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.GALERIA article { display: block; background: white; border: 0; padding: 0; border-radius: 18px; }
+.GALERIA article img { width: 100%; height: 205px; border-radius: 18px 18px 0 0; }
+.GALERIA .texto { padding: 22px; }
+.GALERIA strong { color: #a83e18; }
+.GALERIA article p { color: #48665b; }
+.GALERIA footer a { background: #173e34; }
+
+@media screen and (max-width: 620px) {
+  header { padding-block: 32px; }
+  article { gap: 14px; }
+  h2 { font-size: 21px; }
+  .BISTRO article { align-items: flex-start; }
+  .BISTRO article img { width: 23%; height: auto; aspect-ratio: 1; }
+  .GALERIA section { grid-template-columns: 1fr; }
+  .GALERIA header { gap: 14px; }
+  .GALERIA header img { height: 114px; }
+  .GALERIA h1 { font-size: 31px; }
+}
+@page {
+  size: A4; margin: 15mm;
+  @bottom-center { content: "Cardapiu   /   " counter(page) "   •   " counter(pages); font: 9pt Arial; color: #92785b; }
+}
+@media print {
+  body { font-size: 11pt; background: white; print-color-adjust: exact; }
+  main { max-width: none; }
+  header, .GALERIA header, .BISTRO header { display: block; text-align: center; padding: 7mm; break-after: avoid; }
+  header img, .GALERIA header img, .BISTRO header img {
+    position: static; z-index: auto; height: 26mm; width: 26mm; margin: 0 auto 4mm; border-radius: 50%; opacity: 1;
+  }
+  .BISTRO header { background: #29241f; }
+  .CLASSICO main { background: white; }
+  .CLASSICO article { padding-inline: 0; }
+  .CLASSICO .texto { margin-left: 14mm; }
+  h1 { font-size: 30pt; }
+  h2 { font-size: 16pt; }
+  strong { font-size: 12pt; }
+  .marca { margin-bottom: 3mm; }
+  section, .GALERIA section { display: block; padding: 0; }
+  article, .GALERIA article { display: block; padding: 6mm; break-inside: avoid; }
+  article:after { content: ""; display: block; clear: both; }
+  article img, .BISTRO article img { float: left; width: 26mm; height: 26mm; margin: 0 6mm 2mm 0; }
+  .CLASSICO .numero { float: left; margin-right: 5mm; }
+  .GALERIA article { margin-top: 4mm; }
+  .GALERIA article img { width: 47mm; height: 32mm; border-radius: 4mm; }
+  .GALERIA .texto { padding: 0; }
+  .linha { display: block; break-after: avoid; }
+  .linha strong { display: block; margin-top: 2mm; }
+  article p { font-size: 11pt; orphans: 2; widows: 2; }
+  footer { display: none; }
+}

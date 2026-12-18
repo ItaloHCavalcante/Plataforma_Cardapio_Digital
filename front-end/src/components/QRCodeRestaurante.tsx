@@ -4,17 +4,17 @@ import QrCode from '@mui/icons-material/QrCode';
 import Download from '@mui/icons-material/Download';
 import { QRCodeCanvas } from 'qrcode.react';
 
-export default function QRCodeRestaurante({ id, nome }: { id: number; nome: string }) {
+export default function QRCodeRestaurante({ id, nome, codigo }: { id: number; nome: string; codigo?: string }) {
   const [aberto, setAberto] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const url = new URL('/restaurante/' + id, window.location.origin);
+  const url = new URL(codigo ? '/cardapio/' + codigo : '/restaurante/' + id, window.location.origin);
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
 
   function baixar() {
     if (!canvas.current) return;
     const link = document.createElement('a');
     link.href = canvas.current.toDataURL('image/png');
-    link.download = 'cardapiu-' + id + '.png';
+    link.download = 'cardapiu-' + (codigo ?? id) + '.png';
     link.click();
   }
 

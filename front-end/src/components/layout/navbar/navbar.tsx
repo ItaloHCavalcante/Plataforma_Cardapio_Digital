@@ -6,6 +6,7 @@ import Account from '@mui/icons-material/AccountCircleOutlined';
 import Place from '@mui/icons-material/PlaceOutlined';
 import Cart from '@mui/icons-material/ShoppingBagOutlined';
 import Orders from '@mui/icons-material/ReceiptLongOutlined';
+import MenuBook from '@mui/icons-material/MenuBook';
 import Store from '@mui/icons-material/Storefront';
 import Stats from '@mui/icons-material/BarChart';
 import Logout from '@mui/icons-material/Logout';
@@ -35,6 +36,7 @@ export default function Navbar() {
         {user?.role === 'ROLE_CLIENTE' && <MenuItem component={Link} to="/meus-pedidos"><Orders />Meus pedidos</MenuItem>}
         {user?.role === 'ROLE_CLIENTE' && <MenuItem component={Link} to="/meu-endereco"><Place />Meu endereço</MenuItem>}
         {loja && <MenuItem component={Link} to="/cadastro-restaurante"><Store />Cadastrar restaurante</MenuItem>}
+        {loja && <MenuItem component={Link} to="/meus-cardapios"><MenuBook />Meus cardápios</MenuItem>}
         {loja && <MenuItem component={Link} to="/comanda"><Orders />Comanda</MenuItem>}
         {loja && <MenuItem component={Link} to="/estatisticas"><Stats />Estatísticas</MenuItem>}
         <Divider />

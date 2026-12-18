@@ -69,6 +69,7 @@ model Estabelecimento {
   usuario   Usuario @relation(fields: [usuarioId], references: [id])
 
   produtos  Produto[]
+  cardapios Cardapio[]
   pedidos   Pedido[]
 
   @@map("estabelecimentos")
@@ -125,4 +126,21 @@ model PedidoItem {
   createdAt DateTime @default(now())
 
   @@map("pedido_itens")
+}
+
+enum ModeloCardapio {
+  CLASSICO
+  BISTRO
+  GALERIA
+}
+
+model Cardapio {
+  codigo            String          @id @default(uuid()) @db.Uuid
+  modelo            ModeloCardapio
+  estabelecimentoId Int
+  estabelecimento   Estabelecimento @relation(fields: [estabelecimentoId], references: [id], onDelete: Cascade)
+  createdAt         DateTime        @default(now())
+
+  @@unique([estabelecimentoId, modelo])
+  @@map("cardapios")
 }

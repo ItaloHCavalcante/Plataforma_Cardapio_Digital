@@ -8,6 +8,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api/': { target, changeOrigin: true },
+      '/cardapio/': { target, changeOrigin: true },
       '/demo/': { target, changeOrigin: true },
       '/uploads/': {
         target,

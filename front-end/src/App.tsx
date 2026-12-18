@@ -1,4 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import CriarCardapio from './pages/cardapios/CriarCardapio';
+import MeusCardapios from './pages/cardapios/MeusCardapios';
 import MeuEndereco from './pages/endereco/MeuEndereco';
 import Login from './pages/login/login';
 import Cadastro from './pages/cadastro/cadastro';
@@ -39,6 +41,8 @@ function App() {
               <Route path="/finalizar-pedido"  element={<Finalizar_pedido />} />
             </Route>
             <Route element={<PorPerfil role="ROLE_RESTAURANTE" />}>
+              <Route path="/meus-cardapios" element={<MeusCardapios />} />
+              <Route path="/restaurante/:id/criar-cardapio" element={<CriarCardapio />} />
               <Route path="/cadastro-restaurante" element={<CadastroRestaurante />} />
               <Route path="/adicionar-item" element={<Navigate to="/dashboard" replace />} />
               <Route path="/restaurante/:id/adicionar-item" element={<AdicionarItem />} />

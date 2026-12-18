@@ -1,3 +1,4 @@
+import { avisarCardapios } from '../cardapios/eventos';
 import { Request, Response } from 'express';
 import { EstabelecimentoService } from '../services/estabelecimentoService';
 
@@ -44,6 +45,7 @@ export class EstabelecimentoController {
 
         try {
             const estabelecimento = await estabelecimentoService.update(id, { nome, endereco, cnpj, descricao, capaUrl }, usuarioDonoId);
+            avisarCardapios(estabelecimento.id);
             return res.status(200).json(estabelecimento);
         } catch (error) {
             if (error instanceof Error) {
@@ -64,6 +66,7 @@ export class EstabelecimentoController {
 
         try {
             const estabelecimento = await estabelecimentoService.deactivate(id, res.locals.user);
+            avisarCardapios(estabelecimento.id);
             return res.status(200).json(estabelecimento);
         } catch (error) {
             if (error instanceof Error) {

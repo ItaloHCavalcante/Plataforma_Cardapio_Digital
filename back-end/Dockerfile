@@ -1,6 +1,6 @@
 FROM node:22-alpine
 WORKDIR /app
-RUN apk add --no-cache openssl
+RUN apk add --no-cache openssl weasyprint font-liberation font-dejavu
 COPY package*.json ./
 RUN npm ci
 COPY . .

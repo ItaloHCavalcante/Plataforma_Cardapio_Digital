@@ -2,6 +2,7 @@ import QRCodeRestaurante from '../../components/QRCodeRestaurante';
 import { useState, useEffect } from 'react';
 import { Alert, Button, CircularProgress, Snackbar, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
 import Editor from '../../components/Editor';
+import MenuBook from '@mui/icons-material/MenuBook';
 import Add from '@mui/icons-material/Add';
 import Dish from '@mui/icons-material/RestaurantMenu';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -98,7 +99,11 @@ export default function Restaurante() {
     </section>
     <div className="section-title">
       <h2>Cardápio</h2>
-      {dono && <Button component={Link} variant="contained" startIcon={<Add />} to={'/restaurante/' + id + '/adicionar-item'}>Adicionar prato</Button>}
+      {dono && <div className="menu-create">
+        <Button component={Link} color="inherit" to="/meus-cardapios">Meus cardápios</Button>
+        <Button component={Link} variant="outlined" startIcon={<MenuBook />} to={'/restaurante/' + id + '/criar-cardapio'}>Criar cardápio</Button>
+        <Button component={Link} variant="contained" startIcon={<Add />} to={'/restaurante/' + id + '/adicionar-item'}>Adicionar prato</Button>
+      </div>}
     </div>
     {!produtos.length && <div className="panel empty">Ainda não há pratos neste cardápio.</div>}
     <div className="dishes">

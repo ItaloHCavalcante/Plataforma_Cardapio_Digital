@@ -8,6 +8,7 @@ import uploadRoute from './routes/uploadRoute';
 import swaggerUi from 'swagger-ui-express';
 import swaggerSpec from './swaggerConfig';
 
+import { cardapios, publicados } from './routes/cardapios';
 import userRoute from './routes/userRoute';
 import authRoute from './routes/authRoute';
 import estabelecimentoRoute from './routes/estabelecimentoRoute'; 
@@ -27,6 +28,8 @@ const allowedOrigins = [
 
 app.use(express.json());
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+app.use('/api/cardapios', cardapios);
+app.use('/cardapio', publicados);
 app.use('/api/usuarios', userRoute);
 app.use('/api/auth', authRoute);
 app.use('/api/estabelecimentos', estabelecimentoRoute);

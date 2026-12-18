@@ -37,6 +37,19 @@ A API recebe o objeto abaixo em `PUT /api/usuarios/profile/endereco` e o devolve
 
 No cadastro e em `POST /api/pedidos`, envie esse objeto no campo opcional `endereco`. Se o pedido omitir o campo, a API consulta o endereço do cliente autenticado. Sem endereço cadastrado, informe os quatro campos no pedido. O histórico mantém o destino registrado na compra.
 
+## Cardápios personalizados
+
+Entre como responsável, abra o restaurante e escolha **Criar cardápio**. Confira a prévia de Clássico, Bistrô ou Galeria e clique em **Salvar cardápio**. Todos os pratos ativos da loja entram automaticamente. O modelo Clássico usa a capa e uma lista numerada. Os demais mostram também as fotos dos pratos.
+
+Em **Minha conta → Meus cardápios**, cada modelo salvo oferece as seguintes ações.
+
+- **Abrir cardápio** mostra a versão pública. O cliente pode ler sem entrar. A opção **Fazer pedido** segue para o fluxo autenticado.
+- **QR Code** baixa o PNG para imprimir. Salvar o mesmo modelo para a mesma loja mantém o link.
+- **Baixar PDF** gera uma cópia A4 atualizada usando o WeasyPrint incluído na imagem Docker. Um arquivo já baixado permanece inalterado.
+- **Excluir** invalida o link e seu QR Code, preservando os produtos da loja. Ao publicar novamente após excluir, imprima o novo código.
+
+Para usar nas mesas, abra o sistema pelo endereço acessível aos celulares antes de gerar o código. Em produção, encaminhe também `/cardapio/` ao backend, sem cache e sem buffer de resposta para as conexões de eventos em `/cardapio/:codigo/eventos`. A atualização ao vivo usa eventos do processo da API e atende a instalação atual com uma réplica. Se distribuir a API em várias réplicas, compartilhe os avisos entre elas.
+
 ## QR Code do restaurante
 
 Na conta de restaurante, abra a própria loja e clique em **QR Code → Baixar PNG**. O código leva ao cardápio após login ou cadastro. A geração é local e utiliza o endereço aberto no navegador.

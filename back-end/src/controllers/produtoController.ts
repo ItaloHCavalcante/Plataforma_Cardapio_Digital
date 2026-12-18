@@ -1,3 +1,4 @@
+import { avisarCardapios } from '../cardapios/eventos';
 import { Request, Response } from 'express';
 import { ProdutoService } from '../services/produtoService';
 
@@ -22,6 +23,7 @@ export class ProdutoController {
             }
 
             const novoProduto = await produtoService.createProduto({ nome, descricao, preco, estabelecimentoId, imagemUrl }, usuarioDonoId);
+            avisarCardapios(novoProduto.estabelecimentoId);
             return res.status(201).json(novoProduto);
 
         } catch (error) {
@@ -44,6 +46,7 @@ export class ProdutoController {
         
         try {
             const produtoAtualizado = await produtoService.updateProduto(produtoId, { nome, descricao, preco, imagemUrl }, usuarioDonoId);
+            avisarCardapios(produtoAtualizado.estabelecimentoId);
             return res.status(200).json(produtoAtualizado);
         } catch (error) {
             if (error instanceof Error) {
@@ -63,7 +66,8 @@ export class ProdutoController {
         const usuarioDonoId = req.user.id;
 
         try {
-            await produtoService.deleteProduto(produtoId, res.locals.user);
+            const removido = await produtoService.deleteProduto(produtoId, res.locals.user);
+            avisarCardapios(removido.estabelecimentoId);
             return res.status(204).send(); 
         } catch (error) {
             if (error instanceof Error) {

@@ -1,18 +1,24 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// https://vite.dev/config/
+const target = process.env.API_INTERNA || 'http://localhost:3000'
+
 export default defineConfig({
   plugins: [react()],
   server: {
-
     proxy: {
-      '/api': {
-      target: 'http://localhost:3000',
-      changeOrigin: true,
-
-      rewrite: (path) => path.replace(/^\/api/, '')
-    }
-  }
-}
+      '/api/': { target, changeOrigin: true },
+      '/demo/': { target, changeOrigin: true },
+      '/uploads/': {
+        target,
+        changeOrigin: true,
+        configure(proxy) {
+          proxy.on('proxyRes', response => {
+            response.headers['content-security-policy'] = "sandbox; default-src 'none'"
+            response.headers['x-content-type-options'] = 'nosniff'
+          })
+        },
+      },
+    },
+  },
 })

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { PedidoController } from '../controllers/pedidoController';
-import { authMiddleware } from '../middleware/authMiddleware';
+import { authMiddleware, permitir } from '../middleware/authMiddleware';
 
 const router = Router();
 const pedidoController = new PedidoController();
@@ -16,7 +16,7 @@ const pedidoController = new PedidoController();
  * @swagger
  * /pedidos:
  *   post:
- *     summary: Cliente cria um novo pedido na mesa
+ *     summary: Cria pedido com o endereço do perfil ou o informado nesta compra
  *     tags: [Pedidos]
  *     security:
  *       - bearerAuth: []
@@ -112,14 +112,14 @@ const pedidoController = new PedidoController();
  *         description: Pedido cancelado
  */
 
-router.post('/', authMiddleware, pedidoController.create);
+router.post('/', authMiddleware, permitir('ROLE_CLIENTE'), pedidoController.create);
 
-router.get('/', authMiddleware, pedidoController.findAllByUser);
+router.get('/', authMiddleware, permitir('ROLE_CLIENTE'), pedidoController.findAllByUser);
 
-router.patch('/:id/cancelar', authMiddleware, pedidoController.cancelar);
+router.patch('/:id/cancelar', authMiddleware, permitir('ROLE_CLIENTE'), pedidoController.cancelar);
 
-router.get('/estabelecimento', authMiddleware, pedidoController.findAllByEstabelecimento);
+router.get('/estabelecimento', authMiddleware, permitir('ROLE_RESTAURANTE'), pedidoController.findAllByEstabelecimento);
 
-router.patch('/:id/status', authMiddleware, pedidoController.updateStatus);
+router.patch('/:id/status', authMiddleware, permitir('ROLE_RESTAURANTE'), pedidoController.updateStatus);
 
 export default router;

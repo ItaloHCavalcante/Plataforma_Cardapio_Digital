@@ -21,7 +21,14 @@ enum StatusPedido{
   CANCELADO
 }
 
+enum Role {
+  ROLE_CLIENTE
+  ROLE_RESTAURANTE
+  ROLE_ADMIN
+}
+
 model Usuario {
+  role Role @default(ROLE_CLIENTE)
   id        Int      @id @default(autoincrement())
   email     String   @unique
   nome      String
@@ -29,10 +36,22 @@ model Usuario {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  endereco         EnderecoCliente?
   estabelecimentos Estabelecimento[]
   pedidos          Pedido[]
 
   @@map("usuarios")
+}
+
+model EnderecoCliente {
+  usuarioId Int     @id
+  usuario   Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  cidade    String  @db.VarChar(100)
+  bairro    String  @db.VarChar(100)
+  rua       String  @db.VarChar(160)
+  numero    String  @db.VarChar(20)
+
+  @@map("enderecos_clientes")
 }
 
 model Estabelecimento {
@@ -56,6 +75,7 @@ model Estabelecimento {
 }
 
 model Produto {
+  ativo Boolean @default(true)
   id          Int      @id @default(autoincrement())
   nome        String
   descricao   String?

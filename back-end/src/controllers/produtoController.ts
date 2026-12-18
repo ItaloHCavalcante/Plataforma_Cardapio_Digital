@@ -17,7 +17,7 @@ export class ProdutoController {
         const usuarioDonoId = req.user.id;
 
         try {
-            if (!nome || !preco || !estabelecimentoId) {
+            if (!nome || !Number.isFinite(preco) || preco <= 0 || !Number.isInteger(estabelecimentoId)) {
                 return res.status(400).json({ message: 'Nome, preço e estabelecimentoId são obrigatórios.' });
             }
 
@@ -35,7 +35,7 @@ export class ProdutoController {
 
     async update(req: AuthRequest, res: Response): Promise<Response> {
         const produtoId = parseInt(req.params.id);
-        const { nome, descricao, preco } = req.body;
+        const { nome, descricao, preco, imagemUrl } = req.body;
         
         if (!req.user) {
             return res.status(401).json({ message: 'Acesso não autorizado.' });
@@ -43,7 +43,7 @@ export class ProdutoController {
         const usuarioDonoId = req.user.id;
         
         try {
-            const produtoAtualizado = await produtoService.updateProduto(produtoId, { nome, descricao, preco }, usuarioDonoId);
+            const produtoAtualizado = await produtoService.updateProduto(produtoId, { nome, descricao, preco, imagemUrl }, usuarioDonoId);
             return res.status(200).json(produtoAtualizado);
         } catch (error) {
             if (error instanceof Error) {
@@ -63,7 +63,7 @@ export class ProdutoController {
         const usuarioDonoId = req.user.id;
 
         try {
-            await produtoService.deleteProduto(produtoId, usuarioDonoId);
+            await produtoService.deleteProduto(produtoId, res.locals.user);
             return res.status(204).send(); 
         } catch (error) {
             if (error instanceof Error) {
@@ -78,13 +78,24 @@ export class ProdutoController {
         const produtoId = parseInt(req.params.id);
 
         try {
-            const produto = await produtoService.findProdutoById(produtoId);
+            const produto = await produtoService.findProdutoById(produtoId, res.locals.user);
             if (!produto) {
                 return res.status(404).json({ message: 'Produto não encontrado.' });
             }
             return res.status(200).json(produto);
         } catch (error) {
             return res.status(500).json({ message: 'Erro interno ao buscar produto.' });
+        }
+    }
+
+    async buscar(req: Request, res: Response): Promise<Response> {
+        const termo = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+        if (!termo) return res.status(400).json({ message: 'Informe um termo de busca.' });
+
+        try {
+            return res.json(await produtoService.buscarPorNome(termo, res.locals.user));
+        } catch {
+            return res.status(500).json({ message: 'Erro ao buscar produtos.' });
         }
     }
 
@@ -96,7 +107,7 @@ export class ProdutoController {
         }
 
         try {
-            const produtos = await produtoService.findProdutosByEstabelecimento(Number(estabelecimentoId));
+            const produtos = await produtoService.findProdutosByEstabelecimento(Number(estabelecimentoId), res.locals.user);
             return res.status(200).json(produtos);
         } catch (error) {
             return res.status(500).json({ message: 'Erro interno ao listar produtos.' });

@@ -18,8 +18,15 @@ export interface Produto {
 }
 
 export const produtoService = {
+    editar: (id: number, dados: Omit<ProdutoInput, 'estabelecimentoId'>) => api.put('/produtos/' + id, dados),
+
     criar: async (dados: ProdutoInput) => {
         const response = await api.post<Produto>('/produtos', dados);
+        return response.data;
+    },
+
+    buscarPorNome: async (q: string) => {
+        const response = await api.get<Produto[]>('/produtos/busca', { params: { q } });
         return response.data;
     },
 

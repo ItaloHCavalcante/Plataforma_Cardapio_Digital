@@ -1,11 +1,21 @@
 import prisma from "../db/prisma";
 import { Usuario } from "../../generated/prisma";
+import type { Endereco } from '../validators/userValidator';
 import bcrypt from "bcryptjs";
 
 export type UsuarioSemSenha = Omit<Usuario, "senha">; //Não retornar a senha
 
 const usuarioService = {
-    async createUsuario(data: {nome: string, email: string, senha: string}): Promise<UsuarioSemSenha> {
+    salvarEndereco(usuarioId: number, endereco: Endereco) {
+      return prisma.enderecoCliente.upsert({
+        where: { usuarioId },
+        create: { usuarioId, ...endereco },
+        update: endereco,
+        select: { cidade: true, bairro: true, rua: true, numero: true },
+      });
+    },
+
+    async createUsuario(data: {nome: string, email: string, senha: string, endereco?: Endereco}): Promise<UsuarioSemSenha> {
       const emailExists = await prisma.usuario.findUnique({
         where: {email: data.email}
       });
@@ -21,6 +31,7 @@ const usuarioService = {
             nome: data.nome,
             email: data.email,
             senha: hashedPassword,
+            endereco: data.endereco ? { create: data.endereco } : undefined,
         },
       });
 
@@ -38,6 +49,8 @@ export const getUsuarioProfileService = async (usuarioId: number) => {
       id: true,
       nome: true,
       email: true,
+      role: true,
+      endereco: { select: { cidade: true, bairro: true, rua: true, numero: true } },
       createdAt: true,
       updatedAt: true,
     }

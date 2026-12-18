@@ -1,3 +1,4 @@
+import { escopo, type Principal } from '../middleware/authMiddleware';
 import prisma from '../db/prisma';
 import { Estabelecimento } from '../../generated/prisma';
 
@@ -11,7 +12,7 @@ interface EstabelecimentoCreateData {
     ativo: boolean;
 }
 
-type EstabelecimentoUpdateData = Partial<Pick<Estabelecimento, 'nome' | 'endereco'>>;
+type EstabelecimentoUpdateData = Partial<Pick<Estabelecimento, 'nome' | 'endereco' | 'cnpj' | 'descricao' | 'capaUrl'>>;
 
 export class EstabelecimentoService {
     async create(data: EstabelecimentoCreateData): Promise<Estabelecimento> {
@@ -22,7 +23,7 @@ export class EstabelecimentoService {
 
     async update(id: number, data: EstabelecimentoUpdateData, usuarioDonoId: number): Promise<Estabelecimento> {
         const estabelecimento = await prisma.estabelecimento.findUnique({
-            where: { id },
+            where: { id, ativo: true },
         });
 
         if (!estabelecimento) {
@@ -34,40 +35,40 @@ export class EstabelecimentoService {
         }
 
         return prisma.estabelecimento.update({
-            where: { id },
+            where: { id, ativo: true },
             data,
         });
     }
 
     //Em vez de deletar, apenas desativa o estabelecimento
-    async deactivate(id: number, usuarioDonoId: number): Promise<Estabelecimento> {
+    async deactivate(id: number, user: Principal): Promise<Estabelecimento> {
         const estabelecimento = await prisma.estabelecimento.findUnique({
-            where: { id },
+            where: { id, ativo: true },
         });
 
         if (!estabelecimento) {
             throw new Error('Estabelecimento não encontrado.');
         }
 
-        if (estabelecimento.usuarioId !== usuarioDonoId) {
+        if (user.role !== 'ROLE_ADMIN' && estabelecimento.usuarioId !== user.id) {
             throw new Error('Permissão negada. Apenas o dono pode desativar este estabelecimento.');
         }
 
         return prisma.estabelecimento.update({
-            where: { id },
+            where: { id, ativo: true },
             data: { ativo: false },
         });
     }
-    async findById(id: number): Promise<Estabelecimento | null> {
+    async findById(id: number, user: Principal): Promise<Estabelecimento | null> {
         return prisma.estabelecimento.findUnique({
-            where: { id },
-            include: { produtos: true },
+            where: { id, ativo: true, ...escopo(user) },
+            include: { produtos: { where: { ativo: true } } },
         });
     }
 
-    async findAll(): Promise<Estabelecimento[]> {
+    async findAll(user: Principal): Promise<Estabelecimento[]> {
         return prisma.estabelecimento.findMany({
-            where: { ativo: true }
+            where: { ativo: true, ...escopo(user) }
         });
     }
 }

@@ -1,0 +1,119 @@
+.home {
+  --orange: #ff901e;
+  --dark: #14110f;
+  background: #fffbf6;
+  color: #241b15;
+  font-family: "Roboto", Arial, sans-serif;
+}
+.home-wrap { width: min(88%, 1160px); margin: auto; }
+.home :is(h1,h2,h3,p) { margin: 0; }
+.home a { color: inherit; text-decoration: none; }
+.home header, .home footer { background: var(--dark); color: white; }
+.home nav, .home footer .home-wrap {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 3vw, 44px);
+  padding-block: 19px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.home nav a:first-child { margin-right: auto; }
+.home-logo { width: 155px; display: block; }
+.home nav a:hover, .home-login { color: var(--orange); }
+.home .home-login { border: 1px solid var(--orange); border-radius: 10px; padding: 9px 26px; }
+.home-hero {
+  color: white;
+  background: linear-gradient(90deg, #100d0b 5%, #100d0bf5 24%, #100d0b99 45%, transparent 75%),
+    url('../../assets/images/background.jpg') right 57% / 77% auto no-repeat, #100d0b;
+  padding-block: clamp(68px, 7vw, 120px);
+}
+.home h1, .home h2 { font-weight: 800; letter-spacing: -.045em; line-height: 1.08; }
+.home h1 { font-size: clamp(48px, 5vw, 76px); }
+.home h1 em { display: block; font-style: normal; color: var(--orange); }
+.home-hero p { margin: 22px 0 30px; max-width: 420px; color: #f2ede8; font-size: 19px; }
+.home .home-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  color: var(--dark);
+  background: var(--orange);
+  border-radius: 12px;
+  padding: 16px 24px;
+  font-weight: 700;
+}
+.home-start:hover { background: #ffac53; }
+.home #vantagens { padding-block: clamp(48px, 5vw, 80px) 80px; }
+.home h2 { text-align: center; font-size: clamp(30px, 3vw, 46px); line-height: 1.15; }
+.home-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 42px; }
+.home-grid article {
+  background: white;
+  border: 1px solid #ebdfd3;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px #64370909;
+}
+.home-grid h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(19px, 1.55vw, 23px);
+  letter-spacing: -.025em;
+  margin: 24px 6% 10px;
+}
+.home-grid h3 svg { color: #d86000; }
+.home-grid p { color: #635950; margin: 0 6% 28px; line-height: 1.6; }
+.home-preview {
+  aspect-ratio: 8 / 5;
+  background: linear-gradient(130deg,#fff0db,#ffd8ad);
+  display: grid;
+  place-items: center;
+  container-type: inline-size;
+  position: relative;
+}
+.home-preview > img { position: absolute; width: 100%; height: 100%; object-fit: contain; }
+.home-example {
+  background: white;
+  box-shadow: 0 3cqw 6cqw #86350026;
+  border-radius: 4cqw;
+  width: 70%;
+  overflow: hidden;
+  font-size: 3.4cqw;
+  position: relative;
+}
+.home-example img { width: 100%; height: 27cqw; object-fit: cover; display: block; }
+.home-example div { padding: 3cqw 4cqw; }
+.home-example strong { display: block; font-size: 4.4cqw; }
+.home-example svg { position: absolute; bottom: 3cqw; right: 3cqw; font-size: 11cqw; }
+.home-example span {
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  padding-block: 3cqw;
+  border-top: 1px solid #eee;
+  margin-top: 2cqw;
+}
+.home-example b { margin-left: auto; }
+.home-example i { background: white; border-radius: 50%; width: 3cqw; height: 3cqw; box-shadow: -2cqw 0 0 1cqw #ff901e, 0 0 0 1cqw #ff901e; margin-left: 2cqw; }
+.home .aumento-nas-vendas div { display: flex; align-items: center; justify-content: space-between; font-weight: bold; }
+.home footer .home-wrap { justify-content: space-between; font-size: 14px; font-weight: 400; color: #e3d8cf; padding-block: 32px; }
+@media (max-width: 950px) {
+  .home nav a[href="#vantagens"] { display: none; }
+  .home-hero { background-size: cover, cover; background-position: center; }
+  .home-grid { gap: 12px; }
+}
+@media (max-width: 760px) {
+  .home nav { flex-wrap: wrap; font-size: 14px; gap: 14px; justify-content: space-between; }
+  .home nav a:first-child { flex: 1 0 60%; }
+  .home-logo { width: 130px; }
+  .home .home-login { order: -1; padding: 7px 18px; }
+  .home nav a:first-child { order: -2; }
+  .home-hero {
+    background: linear-gradient(#100d0b 46%, transparent 82%), url('../../assets/images/background.jpg') bottom center / 100% auto no-repeat, #100d0b;
+    padding: 44px 0 49vw;
+  }
+  .home h1 { font-size: clamp(36px, 10vw, 56px); }
+  .home-hero p { font-size: 17px; margin: 18px 0 24px; }
+  .home h2 br { display: none; }
+  .home-grid { grid-template-columns: 1fr; max-width: 440px; margin: 30px auto 0; gap: 24px; }
+  .home footer .home-wrap { flex-direction: column; text-align: center; gap: 8px; }
+}

@@ -18,3 +18,5 @@ dist
 .idea
 
 # Dockerfile e docker-compose já estão na raiz, então não ignora eles
+
+generated

@@ -1,127 +1,73 @@
-import Footer from '../../components/layout/footer/footer';
-import Navbar from '../../components/layout/navbar/navbar';
-import Paper from '@mui/material/Paper';
-import { Link as MuiRouterLink, useSearchParams } from 'react-router-dom';
-import React, { useState, useEffect } from 'react';
-import { Box, IconButton, Typography, CircularProgress } from '@mui/material';
-import { useAuth } from '../../hooks/useAuth';
-import 'react-multi-carousel/lib/styles.css'; // 💡 Importação necessária
-import { estabelecimentoService } from '../../services/estabelecimentoService';
-import type { Estabelecimento as EstabelecimentoType } from '../../services/estabelecimentoService';
+import { useState, useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Alert, CircularProgress } from '@mui/material';
+import Dish from '@mui/icons-material/RestaurantMenu';
+import RestauranteCard from '../../components/RestauranteCard/restauranteCard';
+import { foto, moeda } from '../../components/display';
+import { estabelecimentoService, type Estabelecimento } from '../../services/estabelecimentoService';
+import { produtoService, type Produto } from '../../services/produtoService';
+import Dashboard from '../dashboard/dashboard';
 
-// 1. Definir a URL base da sua API
-const API_BASE_URL = 'http://localhost:3000';
+function normalizar(texto: string) {
+  return texto.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+}
 
-const Search = () => {
-    const [searchParams] = useSearchParams();
-    const query = searchParams.get('q') || '';
-    
-    // 2. Criar uma função para montar a URL completa da imagem
-    const getImageUrl = (url: string | null | undefined) => {
-        if (!url) return 'https://placehold.co/80x80/eeeeee/cccccc?text=Sem+Imagem';
-        if (url.startsWith('http')) return url;
-        return `${API_BASE_URL}${url}`;
-    };
-    
-    const [estabelecimentos, setEstabelecimentos] = useState<EstabelecimentoType[]>([]);
-    const [loading, setLoading] = useState(true);
+function Resultados({ termo }: { termo: string }) {
+  const [lista, setLista] = useState<Estabelecimento[]>();
+  const [itens, setItens] = useState<Produto[]>();
+  const [erro, setErro] = useState(false);
 
-    useEffect(() => {
-        const fetchEstabelecimentos = async () => {
-            try {
-                const data = await estabelecimentoService.listarTodos();
-                setEstabelecimentos(data);
-            } catch (error) {
-                console.error("Erro ao buscar estabelecimentos:", error);
-                // Opcional: mostrar um alerta para o usuário
-            } finally {
-                setLoading(false);
-            }
-        };
+  useEffect(() => {
+    let ativo = true;
+    Promise.all([estabelecimentoService.listarTodos(), produtoService.buscarPorNome(termo)])
+      .then(([restaurantes, produtos]) => {
+        if (!ativo) return;
+        setLista(restaurantes);
+        setItens(produtos);
+      })
+      .catch(() => { if (ativo) setErro(true); });
+    return () => { ativo = false; };
+  }, [termo]);
 
-        fetchEstabelecimentos();
-    }, []);
-    
-    //  FILTRA OS RESTAURANTES 
-    const filteredEstabelecimentos = estabelecimentos.filter(estab =>
-        estab.nome.toLowerCase().includes(query.toLowerCase())
-    );
+  if (erro) return <Alert severity="error">Não foi possível realizar a busca. Tente novamente.</Alert>;
+  if (!lista || !itens) return <CircularProgress aria-label="Buscando" />;
 
-    // Componente reutilizável para renderizar a lista de estabelecimentos
-    const renderEstabelecimentoList = (list: EstabelecimentoType[]) => {
-        if (list.length === 0) {
-            return (
-                <Typography variant="body1" color="text.secondary" sx={{ mt: 2, textAlign: 'center' }}>
-                    Nenhum restaurante encontrado.
-                </Typography>
-            );
-        }
+  const busca = normalizar(termo);
+  const restaurantes = lista.filter(r => normalizar(r.nome).includes(busca));
+  const nomes = new Map(lista.map(r => [r.id, r.nome]));
 
-        return list.map((item, index) => (
-            <MuiRouterLink
-                key={item.id} // Usar o ID do estabelecimento
-                to={`/restaurante/${item.id}`} // Link correto para o perfil
-                style={{ textDecoration: 'none', color: 'inherit' }}
-            >
-                <Box
-                    sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        pb: 1,
-                        cursor: 'pointer',
-                        transition: 'opacity 0.2s',
-                        '&:hover': {
-                            opacity: 0.8,
-                        },
-                        borderBottom: index < list.length - 1 ? '1px solid #cfcfcfff' : 'none',
-                        // 💡 Adicionado espaço inferior para melhor visualização
-                        mb: index < list.length - 1 ? 2 : 0 
-                    }}
-                >
-                    {/* Imagem do Restaurante */}
-                    <Box
-                        component="img"
-                        // 💡 Usar a capaUrl ou uma imagem placeholder
-                        src={getImageUrl(item.capaUrl)} // 3. Usar a função para obter a URL correta
-                        alt={`Capa do ${item.nome}`}
-                        sx={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 1, mr: 2 }}
-                    />
+  return <>
+    <Link className="back" to="/dashboard">← Restaurantes</Link>
+    <h1>Resultados para “{termo}”</h1>
+    {restaurantes.length > 0 && <section>
+      <h2 className="section-title">Restaurantes ({restaurantes.length})</h2>
+      <div className="catalog">
+        {restaurantes.map(item => <RestauranteCard key={item.id} item={item} />)}
+      </div>
+    </section>}
+    {itens.length > 0 && <section>
+      <h2 className="section-title">Itens do cardápio ({itens.length})</h2>
+      <div className="dishes">
+        {itens.map(item => <Link className="panel dish result" key={item.id}
+          to={'/restaurante/' + item.estabelecimentoId + '#item-' + item.id}>
+          <div className="cover">{item.imagemUrl ? <img src={foto(item.imagemUrl)} alt="" /> : <Dish />}</div>
+          <div className="details">
+            <h3>{item.nome}</h3>
+            <p>{nomes.get(item.estabelecimentoId)}</p>
+            <strong>{moeda(item.preco)}</strong>
+          </div>
+        </Link>)}
+      </div>
+    </section>}
+    {!restaurantes.length && !itens.length && <div className="panel empty">
+      <h2>Nenhum restaurante ou item encontrado</h2>
+      <Link to="/search">Ver todos os restaurantes</Link>
+    </div>}
+  </>;
+}
 
-                    {/* Detalhes do Restaurante */}
-                    <Box>
-                        <Typography variant="h6" fontWeight="600" sx={{ mb: 0.5 }}>
-                            {item.nome} 
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                            {item.descricao || item.endereco}
-                        </Typography>
-                    </Box>
-                </Box>
-            </MuiRouterLink>
-        ));
-    };
-
-    return (
-        <Box>
-            <Navbar />
-            <Paper elevation={1} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', maxWidth: 900, margin: '0 auto', mt: 4, mb: 4, backgroundColor: '#f5f5f5', p: { xs: 2, md: 4 } }}>
-                <Typography variant="h5" component="h2" fontWeight="bold" sx={{ mb: 7 }}>
-                    {query ? `Resultados para "${query}"` : 'Todos os Restaurantes'} 
-                </Typography>
-
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, width: '68vw', maxWidth: 850 }}>
-                    {loading ? (
-                        <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
-                            <CircularProgress />
-                        </Box>
-                    ) : (
-                        renderEstabelecimentoList(filteredEstabelecimentos)
-                    )}
-                </Box>
-            </Paper>
-            <Footer />
-        </Box>
-    );
-};
-
-export default Search;
+export default function Search() {
+  const [params] = useSearchParams();
+  const termo = params.get('q')?.trim();
+  return termo ? <Resultados key={termo} termo={termo} /> : <Dashboard todos />;
+}

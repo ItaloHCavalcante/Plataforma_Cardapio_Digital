@@ -1,3 +1,4 @@
+import type { Endereco } from './endereco';
 import api from './api';
 
 interface LoginResponse {
@@ -15,9 +16,10 @@ export const authService = {
     }
 };
 export const cadastroService ={
-    cadastro: async (nome: string, email: string, senha: string) => {
+    cadastro: async (nome: string, email: string, senha: string, endereco?: Endereco) => {
     // Corrigido: Removido o '/api' duplicado do endpoint
     const response = await api.post<LoginResponse>('/usuarios', {
+        endereco,
         nome,
         email,
         senha

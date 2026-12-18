@@ -34,6 +34,9 @@ export const estabelecimentoService = {
         return response.data.url;
     },
 
+    editar: (id: number, dados: EstabelecimentoInput) => api.put('/estabelecimentos/' + id, dados),
+    excluir: (id: number) => api.delete('/estabelecimentos/' + id),
+
     criar: async (dados: EstabelecimentoInput) => {
         const response = await api.post<Estabelecimento>('/estabelecimentos', dados);
         return response.data;

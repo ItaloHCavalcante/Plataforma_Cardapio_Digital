@@ -1,7 +1,17 @@
 import { z } from 'zod';
 
+export const enderecoSchema = z.object({
+  cidade: z.string().trim().min(1).max(100),
+  bairro: z.string().trim().min(1).max(100),
+  rua: z.string().trim().min(1).max(160),
+  numero: z.string().trim().min(1).max(20),
+}).strict();
+
+export type Endereco = z.infer<typeof enderecoSchema>;
+
 export const createUserSchema = z.object({
   body: z.object({
+    endereco: enderecoSchema.optional(),
     nome: z.string()
       .min(1, { message: 'O nome é obrigatório.' })
       .min(3, { message: 'O nome deve ter no mínimo 3 caracteres.' }),

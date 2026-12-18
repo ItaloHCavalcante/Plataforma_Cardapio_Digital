@@ -1,3 +1,4 @@
+import type { Endereco } from '../validators/userValidator';
 import prisma from '../db/prisma';
 import { Pedido, StatusPedido } from '../../generated/prisma';
 
@@ -10,7 +11,7 @@ interface PedidoCreateInput {
     usuarioId: number;
     estabelecimentoId: number;
     itens: ItemInput[];
-    endereco: string;
+    endereco?: Endereco;
 }
 
 export class PedidoService {
@@ -20,12 +21,16 @@ export class PedidoService {
         const { usuarioId, estabelecimentoId, itens, endereco } = data;
         
         const novoPedido = await prisma.$transaction(async (tx) => {
+            const entrega = endereco ?? await tx.enderecoCliente.findUnique({ where: { usuarioId } });
+            if (!entrega) throw new Error('Endereço não cadastrado.');
+            // O endereço do pedido permanece igual mesmo após uma edição do perfil.
+            const destino = `${entrega.rua}, ${entrega.numero} — ${entrega.bairro}, ${entrega.cidade}`;
             let totalGeral = 0;
             const itensDoPedidoParaCriar = [];
 
             for (const item of itens) {
                 const produto = await tx.produto.findUnique({
-                    where: { id: item.produtoId },
+                    where: { id: item.produtoId, ativo: true, estabelecimento: { ativo: true } },
                     select: { preco: true, estabelecimentoId: true }
                 });
 
@@ -47,7 +52,7 @@ export class PedidoService {
                 data: {
                     usuarioId: usuarioId,
                     estabelecimentoId: estabelecimentoId,
-                    endereco: endereco,
+                    endereco: destino,
                     total: totalGeral,
                     status: StatusPedido.PENDENTE,
                 }
@@ -112,7 +117,7 @@ export class PedidoService {
 
     async findPedidoByEstabelecimento(estabelecimentoId: number, usuarioDonoId: number): Promise<Pedido[]> {
         const estabelecimento = await prisma.estabelecimento.findUnique({
-            where: { id: estabelecimentoId},
+            where: { id: estabelecimentoId, ativo: true },
             select: { usuarioId: true}
         });
 
@@ -144,7 +149,7 @@ export class PedidoService {
 
     async updateStatusPedido(pedidoId: number, novoStatus: StatusPedido, usuarioDonoId: number): Promise<Pedido> {
         const pedido = await prisma.pedido.findUnique({
-            where: { id: pedidoId },
+            where: { id: pedidoId, estabelecimento: { ativo: true } },
             select: {
                 status: true,
                 estabelecimento: {

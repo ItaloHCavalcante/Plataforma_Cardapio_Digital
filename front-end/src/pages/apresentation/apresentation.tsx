@@ -1,222 +1,100 @@
-import { useState } from 'react';
-import { 
-    Box, 
-    Typography, 
-    Link,
-    Button,
-} from '@mui/material';
-
-import { useNavigate, Link as RouterLink } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import ArrowForward from '@mui/icons-material/ArrowForward';
+import QrCode from '@mui/icons-material/QrCode';
+import Tune from '@mui/icons-material/Tune';
+import TrendingUp from '@mui/icons-material/TrendingUp';
 import { useAuth } from '../../hooks/useAuth';
-import background from '../../assets/images/background.jpg';
-import icon from '../../assets/images/orange-icon.png';
-import thema from '../../assets/images/thema.png';
-import Footer from '../../components/layout/footer/footer';
+import logo from '../../assets/images/orange-icon.png';
+import prato from '../../assets/images/background.jpg';
+import chef from '../../assets/images/chef-background.jpg';
+import './apresentation.css';
 
-const Apresentation = () => {
-    const { signIn, signed } = useAuth();
-    const navigate = useNavigate();
+const imagens = import.meta.glob<string>(
+  '../../assets/funcionalidades/*.{png,jpg,jpeg,webp}',
+  { eager: true, import: 'default' },
+);
 
-    return (
+const vantagens = [
+  {
+    arquivo: 'cardapio-digital',
+    titulo: 'Cardápio digital',
+    texto: 'Seu cliente lê o QR Code da mesa e acessa o cardápio direto no celular.',
+    icone: QrCode,
+    exemplo: <><img src={chef} alt="" /><div><strong>Cardápio da casa</strong>Confira nossos pratos</div><QrCode /></>,
+  },
+  {
+    arquivo: 'gestao-em-tempo-real',
+    titulo: 'Gestão em tempo real',
+    texto: 'Atualize pratos e preços em um só lugar. Seus clientes veem as mudanças na hora.',
+    icone: Tune,
+    exemplo: <div><strong>Itens do cardápio</strong>
+      <span>Filé na brasa <b>R$ 49,90</b><i /></span>
+      <span>Batata rústica <b>R$ 18,00</b><i /></span>
+    </div>,
+  },
+  {
+    arquivo: 'aumento-nas-vendas',
+    titulo: 'Aumento nas vendas',
+    texto: 'Destaque os pratos da casa com fotos e descrições que ajudam o cliente a escolher.',
+    icone: TrendingUp,
+    exemplo: <><img src={prato} alt="" /><div><strong>Filé na brasa</strong>R$ 49,90</div></>,
+  },
+];
 
-        <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-            
-            {/* HERO SECTION */}
-            <Box
-                sx={{
-                    flexGrow: 1,
-                    backgroundColor: '#1c1c1c70',
-                    backgroundImage: `linear-gradient(to right, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.56), rgba(0, 0, 0, 0.99)), url(${background})`,
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'right',
-                    display: 'flex', 
-                    flexDirection: 'column',
-                    position: 'relative', 
-                }}
-            >
-                {/* HEADER / NAV */}
-                <Box
-                    sx={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        p: '2vw', // Padding proporcional à largura da tela
-                        width: '100%',
-                    }}
-                >
-                    <Link 
-                        component={RouterLink}
-                        to="/" 
-                        sx={{ zIndex: 100, ml: { xs: '1vw', md: '2vw' } }} 
-                    >
-                        <Box
-                            component="img"
-                            src={icon}
-                            alt="Ícone do Site"
-                            sx={{
-                                width: '13vw', // Logo sempre proporcional
-                                cursor: 'pointer',
-                                transition: 'all 0.2s',
-                                '&:hover': { transform: 'scale(1.02)', opacity: 0.9 }
-                            }}
-                        />
-                    </Link>
-                    
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: '3vw', mr: '2vw' }}>
-                        {['Cadastre seu Restaurante', 'Restaurantes'].map((text, index) => (
-                            <Link 
-                                key={index}
-                                component={RouterLink}
-                                to={index === 0 ? "/cadastro-restaurante" : "/dashboard"}
-                                sx={{ 
-                                    fontSize: '1.2vw', // Fonte escala com o monitor
-                                    fontWeight: 'bold', 
-                                    color: 'white', 
-                                    textDecoration: 'none',
-                                    '&:hover': { color: 'primary.main' }
-                                }}
-                            >
-                                {text}
-                            </Link>
-                        ))}
-                        {!signed && (
-                            <Link 
-                                component={RouterLink}
-                                to="/login" 
-                                sx={{ fontSize: '1.2vw', fontWeight: 'bold', color: 'white', textDecoration: 'none', '&:hover': { color: 'primary.main' } }}
-                            >
-                                Login
-                            </Link>
-                        )}
-                    </Box>
-                </Box>
+export default function Apresentation() {
+  const { signed, user } = useAuth();
 
-                {/* TEXTO PRINCIPAL */}
-                <Box
-                    sx={{
-                        flexGrow: 1,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        justifyContent: 'center',
-                        paddingLeft: '8vw', // Gap lateral proporcional
-                        paddingBottom: '5vw',
-                    }}
-                >
-                    <Typography
-                        variant="h3"
-                        sx={{
-                            color: 'white',
-                            fontSize: '4.3vw', // Tamanho ideal que você gostou
-                            fontWeight: 'bold',
-                            lineHeight: 1.1,
-                            textShadow: '2px 2px 4px rgba(0, 0, 0, 0.7)',
-                            maxWidth: '55vw' 
-                        }}
-                    >
-                        TRANSFORME SEU NEGÓCIO COM<br/>
-                        <Typography variant="h3" component="span" 
-                            sx={{ 
-                                color: 'primary.main', 
-                                fontWeight:'bold',
-                                fontSize: '4.4vw',
-                                textShadow: '2px 2px 4px rgba(0, 0, 0, 0.7)',
-                            }}
-                        >CARDAPIU</Typography>
-                    </Typography>
+  return (
+    <div className="home">
+      <header>
+        <nav className="home-wrap" aria-label="Principal">
+          <Link to="/home"><img className="home-logo" src={logo} alt="Cardapiu" /></Link>
+          <a href="#vantagens">Vantagens</a>
+          <Link to="/dashboard">Restaurantes</Link>
+          {user?.role === 'ROLE_RESTAURANTE' && <Link to="/cadastro-restaurante">Cadastre seu restaurante</Link>}
+          {!signed && <Link to="/cadastro-usuario">Criar conta</Link>}
+          {!signed && <Link className="home-login" to="/login">Entrar</Link>}
+        </nav>
+      </header>
 
-                    <Typography
-                        variant="h6"
-                        sx={{
-                            marginTop: '1.5vw',
-                            color: 'white',
-                            fontSize: '1.8vw',
-                            fontWeight: '600',
-                            maxWidth: '40vw'
-                        }}
-                    >
-                        Vem ser nosso parceiro também!
-                    </Typography>
+      <main>
+        <section className="home-hero">
+          <div className="home-wrap">
+            <h1>Transforme seu<br /> negócio com o <em>Cardapiu</em></h1>
+            <p>Crie seu cardápio digital, atualize preços e receba pedidos em um só lugar.</p>
+            <Link className="home-start" to={signed ? '/dashboard' : '/login'}>
+              Começar agora <ArrowForward fontSize="small" />
+            </Link>
+          </div>
+        </section>
 
-                    <Button
-                        variant="contained"
-                        component={RouterLink}
-                        to="/cadastro-restaurante"
-                        sx={{
-                            marginTop: '2.5vw',
-                            marginBottom: '4vw',
-                            width: 'fit-content',
-                            backgroundColor: 'primary.main',
-                            color: 'black',
-                            fontWeight: 'bold',
-                            fontSize: '1.1vw', // Botão escala com a tela
-                            padding: '0.8vw 2.5vw',
-                            borderRadius: '0.5vw',
-                            '&:hover': { backgroundColor: '#e67e22', transform: 'scale(1.05)' },
-                            transition: 'all 0.2s'
-                        }}
-                    >
-                        Começar agora
-                    </Button>
-                </Box>
-            </Box>
+        <section id="vantagens" className="home-wrap">
+          <h2>Quais as vantagens do Cardapiu<br /> para o seu restaurante?</h2>
+          <div className="home-grid">
+            {vantagens.map(({ arquivo, titulo, texto, icone: Icone, exemplo }) => {
+              const imagem = Object.entries(imagens).find(([path]) => path.includes('/' + arquivo + '.'))?.[1];
+              return (
+                <article key={arquivo}>
+                  <div className="home-preview">
+                    {imagem ? <img src={imagem} alt={titulo} loading="lazy" /> : (
+                      <div className={'home-example ' + arquivo} aria-hidden="true">{exemplo}</div>
+                    )}
+                  </div>
+                  <h3><Icone />{titulo}</h3>
+                  <p>{texto}</p>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      </main>
 
-            {/* SEÇÃO DE VANTAGENS (Proporcional) */}
-            <Box sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                paddingY: '6vw',
-                backgroundImage: 'linear-gradient(to right, #030202ff, #201408ff, #16100bff)',
-            }}>
-                <Typography sx={{
-                    width: '80%',
-                    textAlign: 'center',
-                    marginBottom: '4vw',
-                    color: 'primary.main',
-                    fontSize: '2.5vw',
-                    fontWeight: 'bold',
-                    textTransform: 'uppercase'
-                }}>
-                    Qual a vantagem do nosso serviço para o seu restaurante?
-                </Typography>
-
-                <Box sx={{ 
-                    display: 'grid', 
-                    gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, 
-                    gap: '4vw', // Gap entre colunas agora é proporcional
-                    width: '85vw',
-                    alignItems: 'start'
-                }}>
-                    {/* Lista de Vantagens */}
-                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: '2.5vw' }}>
-                        {[
-                            { title: "Cardápio Digital", desc: "Seu cliente acessa via QR Code de forma rápida e intuitiva." },
-                            { title: "Gestão em Tempo Real", desc: "Altere preços e pratos instantaneamente." },
-                            { title: "Aumento nas Vendas", desc: "Fotos atraentes que incentivam o consumo." }
-                        ].map((item, index) => (
-                            <Box key={index} sx={{ borderLeft: '0.3vw solid', borderColor: 'primary.main', pl: '1.5vw' }}>
-                                <Typography sx={{ color: 'white', fontWeight: 'bold', fontSize: '1.5vw' }}>
-                                    {item.title}
-                                </Typography>
-                                <Typography sx={{ color: 'rgba(255,255,255,0.7)', fontSize: '1.1vw' }}>
-                                    {item.desc}
-                                </Typography>
-                            </Box>
-                        ))}
-                    </Box>
-
-                    {/* Imagens (Proporcionais) */}
-                    <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5vw' }}>
-                        <Box component="img" src={thema} sx={{ width: '100%', borderRadius: '0.8vw', transform: 'rotate(-5deg)', transition: '0.3s', '&:hover': { transform: 'rotate(0deg) scale(1.05)', zIndex: 10 }}} />
-                        <Box component="img" src={thema} sx={{ width: '100%', borderRadius: '0.8vw', transform: 'rotate(5deg) translateY(2vw)', transition: '0.3s', '&:hover': { transform: 'rotate(0deg) scale(1.05)', zIndex: 10 }}} />
-                    </Box>
-                </Box>
-
-            </Box>
-
-            <Footer/>
-        </Box>
-    );
-};
-
-export default Apresentation;
+      <footer>
+        <div className="home-wrap">
+          <span>© {new Date().getFullYear()} Cardapiu. Todos os direitos reservados.</span>
+          <span>Desenvolvido por Miguel Araújo e Italo Henrique.</span>
+        </div>
+      </footer>
+    </div>
+  );
+}

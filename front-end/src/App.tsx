@@ -1,8 +1,9 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import MeuEndereco from './pages/endereco/MeuEndereco';
 import Login from './pages/login/login';
 import Cadastro from './pages/cadastro/cadastro';
 import { AuthProvider } from './context/authContext';
-import { PrivateRoute } from './router/privateRoute';
+import { PrivateRoute, PorPerfil } from './router/privateRoute';
 import Apresentation from './pages/apresentation/apresentation';
 import Dashboard from './pages/dashboard/dashboard';
 import Restaurante from './pages/perfil_Restaurante/restaurante';
@@ -26,18 +27,22 @@ function App() {
      
 
           <Route element={<PrivateRoute />}>
-            <Route path="/restaurante" element={<Restaurante />} />
-            <Route path="/cadastro-restaurante" element={<CadastroRestaurante />} />
-            <Route path="/search" element={<Search />} />"
-            <Route path="/adicionar-item" element={<AdicionarItem />} />
+            <Route path="/restaurante" element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/restaurante/:id" element={<Restaurante />} />  
-            <Route path="/restaurante/:id/adicionar-item" element={<AdicionarItem />} />
-            <Route path="/finalizar-pedido" element={<Finalizar_pedido />} />
-            <Route path="/comanda" element={<Comanda />} />
-            <Route path="/estatisticas" element={<Estatisticas />} />
+            <Route path="/search" element={<Search />} />
+            <Route path="/restaurante/:id" element={<Restaurante />} />
+            <Route element={<PorPerfil role="ROLE_CLIENTE" />}>
+              <Route path="/meu-endereco" element={<MeuEndereco />} />
+              <Route path="/finalizar-pedido"  element={<Finalizar_pedido />} />
+            </Route>
+            <Route element={<PorPerfil role="ROLE_RESTAURANTE" />}>
+              <Route path="/cadastro-restaurante" element={<CadastroRestaurante />} />
+              <Route path="/adicionar-item" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/restaurante/:id/adicionar-item" element={<AdicionarItem />} />
+              <Route path="/comanda" element={<Comanda />} />
+              <Route path="/estatisticas" element={<Estatisticas />} />
+            </Route>
           </Route>
-
         </Routes>
       </BrowserRouter>
     </AuthProvider>

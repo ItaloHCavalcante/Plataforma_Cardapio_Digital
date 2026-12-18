@@ -24,3 +24,6 @@ pnpm-debug.log*
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Backups locais do Cardapiu
+/.local/

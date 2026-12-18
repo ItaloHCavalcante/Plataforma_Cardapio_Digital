@@ -1,59 +1,71 @@
-# Cardapio Digital - Backend
+# Cardápio Digital
 
-Este é o backend do projeto de u cardapio digital, desenvolvido em Node.js, TypeScript, Express, Prisma e PostgreSQL. A aplicação é totalmente containerizada com Docker para facilitar a configuração e a execução do ambiente de desenvolvimento.
+## Teste local com Docker Compose
 
-## Funcionalidades
-
-* **Autenticação de Usuários:** Cadastro e login com JWT (JSON Web Tokens).
-* **Gerenciamento de Usuários:** Rotas para criação e visualização de perfil de usuário.
-* **Rotas Protegidas:** Uso de middleware para garantir que apenas usuários autenticados possam acessar certos endpoints.
-* **Banco de Dados:** Integração com PostgreSQL através do ORM Prisma.
-
-## Pré-requisitos
-
-* [Docker](https://www.docker.com/products/docker-desktop/) e [Docker Compose](https://docs.docker.com/compose/install/) instalados em sua máquina.
-
-## 🚀 Como Rodar o Projeto
-
-Siga os passos abaixo para configurar e executar o ambiente de desenvolvimento localmente.
-
-### 1. Clonar o Repositório
-
-Primeiro, clone este repositório para a sua máquina local.
+Na raiz do projeto, gere uma chave de autenticação no primeiro uso e inicie os serviços.
 
 ```bash
-git clone <url-do-seu-repositorio>
-cd sistema-delivery
+test -f back-end/.env || (umask 077 && echo "JWT_SECRET=$(openssl rand -hex 32)" > back-end/.env)
+docker compose up -d --build
 ```
-### 2. Configurar Variáveis de Ambiente
 
-Crie uma cópia do arquivo de exemplo .env.example e renomeie-a para .env. Este arquivo contém as chaves e URLs necessárias para a aplicação.
+Se já existir um arquivo `back-end/.env`, confira se ele contém `JWT_SECRET`.
+O backend aplica as migrações do Prisma quando o PostgreSQL está pronto.
+
+- [Frontend React](http://localhost:5173/home)
+- [Cadastro de usuário](http://localhost:5173/cadastro-usuario)
+- [API](http://localhost:3000/)
+- [Swagger](http://localhost:3000/api-docs/)
+
+O PostgreSQL usa a porta local 5432. Os dados ficam no volume do Compose e os arquivos enviados ficam em `back-end/uploads`.
+Use `docker compose logs -f` para acompanhar a inicialização e `docker compose down` para parar os serviços preservando o banco.
+Depois de editar o código, execute `docker compose up -d --build` novamente.
+
+## Entregas
+
+O cliente pode informar o endereço ao criar a conta ou entrar em **Minha conta → Meu endereço**. Na finalização, selecione o endereço salvo ou preencha **Outro endereço para este pedido**. Essa opção não substitui o endereço do perfil.
+
+A API recebe o objeto abaixo em `PUT /api/usuarios/profile/endereco` e o devolve no campo `endereco` de `GET /api/usuarios/profile`. Use o token do cliente.
+
+```json
+{ "cidade": "Fortaleza", "bairro": "Meireles", "rua": "Rua de Teste", "numero": "100" }
+```
+
+No cadastro e em `POST /api/pedidos`, envie esse objeto no campo opcional `endereco`. Se o pedido omitir o campo, a API consulta o endereço do cliente autenticado. Sem endereço cadastrado, informe os quatro campos no pedido. O histórico mantém o destino registrado na compra.
+
+## QR Code do restaurante
+
+Na conta de restaurante, abra a própria loja e clique em **QR Code → Baixar PNG**. O código leva ao cardápio após login ou cadastro. A geração é local e utiliza o endereço aberto no navegador.
+
+Por padrão, `localhost` funciona apenas no computador. Para testar com outro aparelho em uma rede privada de confiança, substitua o exemplo abaixo pelo IP local do computador. O comando altera o endereço de escuta do frontend enquanto o ambiente de teste estiver ativo.
 
 ```bash
-cp .env.example .env
+CARDAPIU_IP=192.168.1.20 docker compose up -d --no-deps frontend
 ```
 
-### 3. Subir os Contêineres
+Abra `http://192.168.1.20:5173` com o IP escolhido e gere o código novamente. O celular precisa alcançar essa máquina na porta 5173. Para voltar ao acesso local, execute `docker compose up -d --no-deps frontend` sem a variável. Em produção, encaminhe `/api/`, `/uploads/` e `/demo/` ao backend e as rotas do React ao arquivo `index.html`.
 
-Use o Docker Compose para construir as imagens e iniciar os contêineres da aplicação e do banco de dados.
+## Perfis de teste
+
+O cadastro público cria clientes. Entre em `/login` e use o menu da conta para sair antes de alternar entre perfis. Use perfis de navegador separados para testar simultaneamente.
+
+| Perfil | Conta local | Acesso |
+| --- | --- | --- |
+| ROLE_CLIENTE | cliente@example.com | Buscar restaurantes e pratos, montar carrinho, pedir e consultar os próprios pedidos pela API |
+| ROLE_RESTAURANTE | restaurante@example.com | Gerenciar apenas os próprios restaurantes, itens, pedidos e estatísticas. A carga inicial associa o Brasa do Mucuripe a esta conta |
+| ROLE_ADMIN | admin@example.com | Consultar o catálogo e excluir qualquer restaurante ou prato com confirmação |
+
+As exclusões removem os itens do catálogo e preservam os registros de pedidos anteriores.
+As rotas de catálogo, pedidos, perfil e upload exigem um token de acesso. As imagens de demonstração ficam em `back-end/demo`, com as fontes em `fontes.txt`.
+
+### Recriar o ambiente de demonstração
+
+**Atenção** — o comando a seguir substitui usuários, lojas, pratos e pedidos do banco conectado. Execute apenas no ambiente local de teste. A operação gera novas senhas e as imprime uma vez. Não ocorre automaticamente ao reiniciar o Docker.
 
 ```bash
-docker-compose up --build
+docker compose exec -T app node prisma/demo.cjs --recriar-demo
 ```
 
-Após executar este comando, você terá:
-
-  * O servidor da API rodando em http://localhost:3000.
-
-  * O banco de dados PostgreSQL acessível na porta 5432.
-
-### 4. Rodar as Migrations do Banco de Dados
-
-Com os contêineres rodando, abra um novo terminal e execute o seguinte comando para que o Prisma crie as tabelas no banco de dados.
-
-```bash
-docker-compose exec app npx prisma migrate dev --name init
-```
 # Documentação da API - Sistema de Delivery
 
 Esta é a documentação completa para todos os endpoints do backend do Sistema de Delivery.

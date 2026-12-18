@@ -1,3 +1,4 @@
+import type { Endereco } from './endereco';
 import api from './api';
 
 export interface ItemPedido {
@@ -8,7 +9,7 @@ export interface ItemPedido {
 export interface PedidoInput {
     estabelecimentoId: number;
     itens: ItemPedido[];
-    endereco: string;
+    endereco?: Endereco;
 }
 
 export interface Pedido {

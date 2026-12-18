@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { EstabelecimentoController } from '../controllers/estabelecimentoController';
-import { authMiddleware } from '../middleware/authMiddleware';
+import { authMiddleware, permitir } from '../middleware/authMiddleware';
 
 console.log("--- [estabelecimentoRoute.ts] Arquivo de rotas de estabelecimento foi carregado! ---"); 
 
@@ -105,10 +105,10 @@ const estabelecimentoController = new EstabelecimentoController();
  *         description: Estabelecimento desativado
  */
 
-router.get('/', estabelecimentoController.findAll);
-router.get('/:id', estabelecimentoController.findById);
-router.post('/', authMiddleware, estabelecimentoController.create);
-router.put('/:id', authMiddleware, estabelecimentoController.update);
-router.delete('/:id', authMiddleware, estabelecimentoController.deactivate);
+router.get('/', authMiddleware, estabelecimentoController.findAll);
+router.get('/:id', authMiddleware, estabelecimentoController.findById);
+router.post('/', authMiddleware, permitir('ROLE_RESTAURANTE'), estabelecimentoController.create);
+router.put('/:id', authMiddleware, permitir('ROLE_RESTAURANTE'), estabelecimentoController.update);
+router.delete('/:id', authMiddleware, permitir('ROLE_RESTAURANTE', 'ROLE_ADMIN'), estabelecimentoController.deactivate);
 
 export default router;

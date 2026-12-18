@@ -62,12 +62,23 @@ const options: swaggerJsdoc.Options = {
             estabelecimentoId: { type: 'integer', example: 1 },
           },
         },
+        Endereco: {
+          type: 'object',
+          required: ['cidade', 'bairro', 'rua', 'numero'],
+          additionalProperties: false,
+          properties: {
+            cidade: { type: 'string', example: 'Fortaleza' },
+            bairro: { type: 'string', example: 'Meireles' },
+            rua: { type: 'string', example: 'Rua de Teste' },
+            numero: { type: 'string', example: '100' },
+          },
+        },
         PedidoCreate: {
           type: 'object',
-          required: ['estabelecimentoId', 'mesa', 'itens'],
+          required: ['estabelecimentoId', 'itens'],
           properties: {
             estabelecimentoId: { type: 'integer', example: 1 },
-            mesa: { type: 'string', example: 'Mesa 05' },
+            endereco: { $ref: '#/components/schemas/Endereco' },
             itens: {
               type: 'array',
               items: {
@@ -84,7 +95,7 @@ const options: swaggerJsdoc.Options = {
           type: 'object',
           properties: {
             id: { type: 'integer', example: 50 },
-            mesa: { type: 'string', example: 'Mesa 05' },
+            endereco: { type: 'string', example: 'Rua de Teste, 100 — Meireles, Fortaleza' },
             total: { type: 'number', example: 51.00 },
             status: { 
               type: 'string', 

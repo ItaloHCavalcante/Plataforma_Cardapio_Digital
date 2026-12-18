@@ -1,95 +1,38 @@
-import React, { useState } from 'react';
-import { 
-    Dialog, DialogTitle, DialogContent, DialogActions, Button, 
-    TextField, Box, Typography 
-} from '@mui/material';
-import { type Produto } from '../../services/produtoService';
+import { useState } from 'react';
+import { Dialog, DialogTitle, DialogContent, DialogActions, Button } from '@mui/material';
+import type { Produto } from '../../services/produtoService';
 import { carrinhoService } from '../../services/carrinhoService';
+import { foto, moeda } from '../display';
+import Quantidade from '../Quantidade';
 
-interface ModalFazerPedidoProps {
-    open: boolean;
-    onClose: () => void;
-    produto: Produto | null;
-    estabelecimentoId: number;
+interface Props {
+  onClose: () => void;
+  onAdded: () => void;
+  produto: Produto;
+  estabelecimentoId: number;
 }
 
-const ModalFazerPedido: React.FC<ModalFazerPedidoProps> = ({ open, onClose, produto, estabelecimentoId }) => {
-    const [quantidade, setQuantidade] = useState(1);
-
-    const handleAdicionarAoCarrinho = () => {
-        if (!produto) return;
-
-        // Salva no LocalStorage usando nosso serviço novo
-        carrinhoService.adicionarItem({
-            id: produto.id,
-            nome: produto.nome,
-            preco: Number(produto.preco),
-            quantidade: quantidade,
-            imagemUrl: produto.imagemUrl || '',
-            estabelecimentoId: estabelecimentoId
-        });
-
-        // Feedback simples
-        alert("Produto adicionado ao carrinho!");
-        
-        // Limpa e fecha
-        setQuantidade(1);
-        onClose();
-    };
-
-    if (!produto) return null;
-
-    return (
-        <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-            <DialogTitle sx={{ fontWeight: 'bold' }}>Adicionar ao Carrinho</DialogTitle>
-            
-            <DialogContent>
-                <Box sx={{ mt: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    
-                    <Typography variant="h6" color="primary">
-                        {produto.nome}
-                    </Typography>
-                    
-                    <Typography variant="body2" color="text.secondary">
-                        {produto.descricao}
-                    </Typography>
-
-                    <Typography fontWeight="bold">
-                        Preço Unitário: R$ {Number(produto.preco).toFixed(2).replace('.', ',')}
-                    </Typography>
-
-                    {/* Apenas Input de Quantidade */}
-                    <TextField
-                        label="Quantidade"
-                        type="number"
-                        value={quantidade}
-                        onChange={(e) => setQuantidade(Math.max(1, parseInt(e.target.value)))}
-                        InputProps={{ inputProps: { min: 1 } }}
-                        fullWidth
-                    />
-
-                    <Box sx={{ bgcolor: '#f0f0f0', p: 2, borderRadius: 1, textAlign: 'right' }}>
-                        <Typography variant="h6">
-                            Subtotal: R$ {(Number(produto.preco) * quantidade).toFixed(2).replace('.', ',')}
-                        </Typography>
-                    </Box>
-                </Box>
-            </DialogContent>
-
-            <DialogActions sx={{ p: 2 }}>
-                <Button onClick={onClose} color="inherit">
-                    Cancelar
-                </Button>
-                <Button 
-                    onClick={handleAdicionarAoCarrinho} 
-                    variant="contained" 
-                    color="primary"
-                >
-                    Adicionar
-                </Button>
-            </DialogActions>
-        </Dialog>
-    );
-};
-
-export default ModalFazerPedido;
+export default function ModalFazerPedido({ onClose, onAdded, produto, estabelecimentoId }: Props) {
+  const [quantidade, setQuantidade] = useState(1);
+  function adicionar() {
+    const { id, nome, preco, imagemUrl } = produto;
+    carrinhoService.adicionarItem({ id, nome, preco: Number(preco), quantidade, imagemUrl: imagemUrl || '', estabelecimentoId });
+    onAdded();
+    onClose();
+  }
+  return <Dialog open onClose={onClose} fullWidth maxWidth="xs">
+    {produto.imagemUrl && <img className="dish-photo" alt="" src={foto(produto.imagemUrl)} />}
+    <DialogTitle fontWeight="bold">{produto.nome}</DialogTitle>
+    <DialogContent>
+      {produto.descricao}
+      <div className="amount">
+        <Quantidade valor={quantidade} onChange={setQuantidade} />
+        <strong>{moeda(produto.preco * quantidade)}</strong>
+      </div>
+    </DialogContent>
+    <DialogActions sx={{ p: 2, pt: 0, flexWrap: 'wrap' }}>
+      <Button onClick={onClose} color="inherit">Cancelar</Button>
+      <Button onClick={adicionar} variant="contained">Adicionar</Button>
+    </DialogActions>
+  </Dialog>;
+}

@@ -35,7 +35,7 @@ export class EstabelecimentoController {
 
     async update(req: AuthRequest, res: Response): Promise<Response> {
         const id = parseInt(req.params.id);
-        const { nome, endereco } = req.body;
+        const { nome, endereco, cnpj, descricao, capaUrl } = req.body;
 
         if (!req.user) {
             return res.status(401).json({ message: 'Acesso não autorizado.' });
@@ -43,7 +43,7 @@ export class EstabelecimentoController {
         const usuarioDonoId = req.user.id;
 
         try {
-            const estabelecimento = await estabelecimentoService.update(id, { nome, endereco}, usuarioDonoId);
+            const estabelecimento = await estabelecimentoService.update(id, { nome, endereco, cnpj, descricao, capaUrl }, usuarioDonoId);
             return res.status(200).json(estabelecimento);
         } catch (error) {
             if (error instanceof Error) {
@@ -63,7 +63,7 @@ export class EstabelecimentoController {
         const usuarioDonoId = req.user.id;
 
         try {
-            const estabelecimento = await estabelecimentoService.deactivate(id, usuarioDonoId);
+            const estabelecimento = await estabelecimentoService.deactivate(id, res.locals.user);
             return res.status(200).json(estabelecimento);
         } catch (error) {
             if (error instanceof Error) {
@@ -77,7 +77,7 @@ export class EstabelecimentoController {
     async findById(req: Request, res: Response): Promise<Response> {
         const id = parseInt(req.params.id);
         try {
-            const estabelecimento = await estabelecimentoService.findById(id);
+            const estabelecimento = await estabelecimentoService.findById(id, res.locals.user);
             if (!estabelecimento) {
                 return res.status(404).json({ message: 'Estabelecimento não encontrado.' });
             }
@@ -89,7 +89,7 @@ export class EstabelecimentoController {
 
     async findAll(req: Request, res: Response): Promise<Response> {
         try {
-            const estabelecimentos = await estabelecimentoService.findAll();
+            const estabelecimentos = await estabelecimentoService.findAll(res.locals.user);
             return res.status(200).json(estabelecimentos);
         } catch (error) {
             return res.status(500).json({ message: 'Erro interno ao listar estabelecimentos.' });

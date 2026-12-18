@@ -1,0 +1,14 @@
+include:
+  - back-end/docker-compose.yml
+
+services:
+  frontend:
+    build: ./front-end
+    environment:
+      API_INTERNA: http://app:3000
+    volumes:
+      - ./front-end/src/assets/funcionalidades:/app/src/assets/funcionalidades:ro
+    ports:
+      - "${CARDAPIU_IP:-127.0.0.1}:5173:5173"
+    depends_on:
+      - app

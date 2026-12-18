@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import usuarioService, { UsuarioSemSenha } from "../services/userService";
 import { getUsuarioProfileService } from "../services/userService";
 import { ZodError } from "zod";
-import { createUserSchema } from "../validators/userValidator";
+import { createUserSchema, enderecoSchema } from "../validators/userValidator";
 import { gerarToken } from "../controllers/jwt";
 
 
@@ -12,13 +12,22 @@ interface AuthRequest extends Request {
 }
 
 const usuarioController = {
+    async salvarEndereco(req: Request, res: Response) {
+        const endereco = enderecoSchema.safeParse(req.body);
+        if (!endereco.success) {
+            return res.status(400).json({ message: 'Confira cidade, bairro, rua e número.' });
+        }
+        const salvo = await usuarioService.salvarEndereco(res.locals.user.id, endereco.data);
+        return res.json(salvo);
+    },
+
     async createUsuario(req: Request, res: Response) {
         try {
             const { body } = createUserSchema.parse(req);
     
             const novoUsuario: UsuarioSemSenha = await usuarioService.createUsuario(body);
     
-            const token = gerarToken(novoUsuario.id);
+            const token = gerarToken(novoUsuario);
             res.status(201).json({
                 message: "Usuário criado com sucesso",
                 token,

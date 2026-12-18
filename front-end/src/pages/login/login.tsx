@@ -1,242 +1,67 @@
 import { useState } from 'react';
-import { 
-    Box, 
-    Button, 
-    Container, 
-    TextField, 
-    Typography, 
-    Paper, 
-    Alert,
-    Link 
-} from '@mui/material';
-import {useNavigate} from 'react-router-dom';
-import { authService } from '../../services/authService';
+import { Alert, Button, Checkbox, FormControlLabel, TextField } from '@mui/material';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { isAxiosError } from 'axios';
+import { authService, cadastroService } from '../../services/authService';
 import { useAuth } from '../../hooks/useAuth';
-import chefbackground from '../../assets/images/chefbackground2.png';
-import icon from '../../assets/images/orange-icon.png';
-import thema from '../../assets/images/thema.png';
+import CamposEndereco from '../../components/CamposEndereco';
+import { lerEndereco } from '../../services/endereco';
+import logo from '../../assets/images/orange-icon.png';
 import Footer from '../../components/layout/footer/footer';
 
+export default function Login({ cadastro = false }) {
+  const { signIn } = useAuth();
+  const navigate = useNavigate();
+  const [comEndereco, setComEndereco] = useState(false);
+  const { state } = useLocation();
+  const destino = /^\/restaurante\/\d+$/.test(state?.destino) ? state.destino : '/dashboard';
+  const [erro, setErro] = useState('');
+  const [loading, setLoading] = useState(false);
 
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const email = String(form.get('email'));
+    const senha = String(form.get('senha'));
+    setLoading(true);
+    setErro('');
+    try {
+      const data = cadastro
+        ? await cadastroService.cadastro(String(form.get('nome')), email, senha, comEndereco ? lerEndereco(form) : undefined)
+        : await authService.login(email, senha);
+      signIn(data.token);
+      navigate(destino, { replace: true });
+    } catch (error) {
+      setErro((isAxiosError(error) && error.response?.data?.message) || 'Verifique os dados e tente novamente.');
+    } finally {
+      setLoading(false);
+    }
+  }
 
-const Login = () => {
-    const { signIn } = useAuth();
-    const navigate = useNavigate();
-    const [email, setEmail] = useState('');
-    const [senha, setSenha] = useState('');
-    const [erro, setErro] = useState('');
-    const [loading, setLoading] = useState(false);
-
-    const handleLogin = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setErro('');
-        setLoading(true);
-    
-        try {
-            const data = await authService.login(email, senha);
-            
-            signIn(data.token);
-            navigate('/dashboard'); 
-    
-        } catch (error: any) {
-            const msg = error.response?.data?.message || 'Erro ao fazer login. Verifique seus dados.';
-            setErro(msg);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-
-    
-    return (
-        <Box
-        >      
-        
-        <Box
-            // Background estilização geral
-            sx={{
-                minHeight: '100vh', 
-                backgroundColor: '#1c1c1c70',
-                display: 'flex', 
-                alignItems: 'center', 
-                justifyContent: 'flex-end',
-                backgroundImage: `linear-gradient(to right,rgba(0, 0, 0, 0.42),rgba(0, 0, 0, 0.56), rgba(0, 0, 0, 0.99)), url(${chefbackground})`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'right'
-            }}
-        >
-
-        {/* Ícone do site  */}
-        <Link 
-                href="/" 
-                style={{ 
-                    textDecoration: 'none', 
-                    position: 'absolute',
-                    top: '8%',
-                    left: '6%',
-                    zIndex: 100,
-                    
-                }} 
-            >
-             <Box
-                    component="img"
-                    src={icon}
-                    alt="Ícone do Site"
-                    sx={{
-                        width: 150, 
-                        boxShadow: 3, 
-                        cursor: 'pointer',
-                        '&:hover': {
-                            opacity: 0.8,
-                            transform: 'scale(1.02)',
-                            transition: 'all 0.1s',
-                            color: 'primary.main',
-                        }
-                    }}
-                />
-            </Link>
-
-            {/* Thema do site  */}
-            <Box
-                component="img"
-                src={thema}
-                alt="mudar tema"
-                sx={{
-                    position: 'absolute',
-                    top: '8%',
-                    right: '6%',        
-                    zIndex: 100,          
-
-                    width: 45, 
-                    height: 40,
-                    boxShadow: 3, 
-                    cursor: 'pointer',
-                    borderRadius: '25%', 
-                    '&:hover': {
-                        opacity: 0.8,
-                        transform: 'scale(1.03)',
-                        transition: 'all 0.1s',
-                    }
-                }}
-            />
-
-                {/* Formulário de Login  */}
-            <Container component="main" maxWidth="xs" sx={{ mr: { xs: 2, sm: 4, md: 8 } }}>
-                <Paper 
-                    elevation={10} 
-                    sx={{
-                        backgroundColor: 'rgba(15, 15, 15, 0.28)',
-                        backdropFilter: 'blur(10px)',
-                        p: 4, 
-                        width: '100%',
-                        display: 'flex', 
-                        flexDirection: 'column', 
-                        alignItems: 'center',
-                        borderRadius: 2,
-                    }}
-                >
-                    <Typography 
-                        component="h1" 
-                        variant="h4"
-                        fontWeight="bold" 
-                        sx={{ mb: 4,
-                            color: 'primary.main'
-                        }}
-                    >
-                        Login
-                    </Typography>
-
-                     {/* Box de Email  */}
-                    <Box component="form" onSubmit={handleLogin} noValidate sx={{ mt: 1, width: '100%' }}>
-                        <TextField
-                            margin="normal"
-                            required
-                            fullWidth
-                            id="email"
-                            label="Email"
-                            name="email"
-                            autoComplete="email"
-                            value={email}
-                            InputLabelProps={{
-                                required: false, 
-                            }}
-                            onChange={(e) => setEmail(e.target.value)}
-                            sx={{
-                                '& .MuiOutlinedInput-root': {
-                                    backgroundColor: '#FFFFFF',
-                                    borderRadius: 1,
-                                },
-                                '& .MuiInputBase-input': {
-                                    color: '#000000',
-                                }
-                            }}
-                        />
-
-                        {/* Box de Senha  */}
-                        <TextField
-                            margin="normal"
-                            required
-                            fullWidth
-                            name="senha"
-                            label="Senha"
-                            InputLabelProps={{
-                                required: false, 
-                            }}
-                            type="password"
-                            id="senha"
-                            autoComplete="current-password"
-                            value={senha}
-                            onChange={(e) => setSenha(e.target.value)}
-                            sx={{
-                                '& .MuiOutlinedInput-root': {
-                                    backgroundColor: '#FFFFFF',
-                                    borderRadius: 1,
-                                },
-                                '& .MuiInputBase-input': {
-                                    color: '#000000ff',
-                                }
-                            }}
-                        />
-                        {erro && <Alert severity="error" sx={{ width: '100%', mb: 2 }}>{erro}</Alert>}
-                        <Button
-                            type="submit"
-                            fullWidth
-                            variant="contained"
-                            size="large"
-                            disabled={loading}
-
-                            sx={{ 
-                                mt: 3, 
-                                mb: 2,
-                                py: 1.5,
-                                color: 'white',
-                                backgroundColor:'primary.main',
-                                '&:hover': {
-                                    backgroundColor: 'primary.dark',
-                                },
-                                '&.Mui-disabled': {
-                                    backgroundColor: '#cccccc', 
-                                    color: '#888888',
-                                }
-                            }}
-                        >   
-                            {loading ? 'Entrando...' : 'Entrar'}
-                        </Button>
-                    </Box>
-                    
-                    <Typography variant="body1" sx={{ mt: 2 , color: 'white' }}>
-                        Ainda não tem uma conta? 
-                        <Link href="/cadastro-usuario" variant="body1" sx={{ ml: 0.5, fontWeight: 'bold' }}>
-                            Cadastre-se
-                        </Link>
-                    </Typography>
-
-                </Paper>
-            </Container>
-        </Box>
-        <Footer/>
-        </Box>
-    );
-};
-
-export default Login;
+  return <div className="app-shell">
+    <main className="access">
+      <div className="wrap">
+        <Link to="/home"><img src={logo} alt="Cardapiu" /></Link>
+        <form className="panel fields" onSubmit={submit}>
+          <div>
+            <h1>{cadastro ? 'Crie sua conta' : 'Boas-vindas!'}</h1>
+            <p>{cadastro ? 'Crie seu perfil de cliente para fazer pedidos.' : 'Entre na sua conta para continuar.'}</p>
+          </div>
+          {cadastro && <TextField name="nome" autoComplete="name" required label="Nome" />}
+          <TextField name="email" autoComplete="email" required type="email" label="E-mail" />
+          <TextField name="senha" autoComplete={cadastro ? 'new-password' : 'current-password'} required type="password" label="Senha" />
+          {cadastro && <FormControlLabel label="Cadastrar endereço de entrega" control={
+            <Checkbox checked={comEndereco} onChange={e => setComEndereco(e.target.checked)} />
+          } />}
+          {cadastro && comEndereco && <CamposEndereco />}
+          {erro && <Alert severity="error">{erro}</Alert>}
+          <Button type="submit" variant="contained" disabled={loading}>{loading ? 'Aguarde…' : cadastro ? 'Criar conta' : 'Entrar'}</Button>
+          <div className="access-link">{cadastro ? 'Já tem uma conta? ' : 'Ainda não tem uma conta? '}
+            <Link state={state} to={cadastro ? '/login' : '/cadastro-usuario'}>{cadastro ? 'Entrar' : 'Cadastre-se'}</Link>
+          </div>
+        </form>
+      </div>
+    </main>
+    <Footer />
+  </div>;
+}

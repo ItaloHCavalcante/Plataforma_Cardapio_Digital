@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { enderecoSchema } from '../validators/userValidator';
 import { StatusPedido } from '../../generated/prisma';
 import { PedidoService } from '../services/pedidoService';
 
@@ -11,30 +12,34 @@ interface AuthRequest extends Request {
 export class PedidoController {
 
     async create(req: AuthRequest, res: Response): Promise<Response> {
-        const { estabelecimentoId, itens, endereco } = req.body;
+        const { estabelecimentoId, itens } = req.body;
+        const entrega = enderecoSchema.optional().safeParse(req.body.endereco);
+        if (!entrega.success) {
+            return res.status(400).json({ message: 'Preencha cidade, bairro, rua e número para a entrega.' });
+        }
 
         if (!req.user) {
             return res.status(401).json({ message: 'Acesso não autorizado.' });
         }
         const usuarioId = req.user.id;
 
-        if (!estabelecimentoId || !itens || !Array.isArray(itens) || itens.length === 0 || !endereco) {
-            return res.status(400).json({ message: 'Estabelecimento, itens e endereço são obrigatórios.' });
+        if (!Number.isInteger(estabelecimentoId) || !itens || !Array.isArray(itens) || itens.length === 0 || itens.some(i => !Number.isSafeInteger(i?.quantidade) || i.quantidade < 1 || !Number.isInteger(i.produtoId))) {
+            return res.status(400).json({ message: 'Informe o estabelecimento e os itens do pedido.' });
        }
 
         try {
-            const novoPedido = await pedidoService.createPedido({ usuarioId, estabelecimentoId, itens, endereco });
+            const novoPedido = await pedidoService.createPedido({ usuarioId, estabelecimentoId, itens, endereco: entrega.data });
             return res.status(201).json(novoPedido);
         } catch (error) {
-            // 🚨 ADICIONE ESTA LINHA para ver o erro no console do backend 🚨
-            console.error('Erro detalhado ao criar pedido:', error);
+            if (error instanceof Error && error.message === 'Endereço não cadastrado.') {
+                return res.status(400).json({ message: 'Cadastre um endereço ou informe outro para este pedido.' });
+            }
 
             if (error instanceof Error) {
-                if (error.message.includes('Produto não encontrado')) {
+                if (error.message.includes('Produto com ID')) {
                     return res.status(404).json({ message: error.message });
                 }
-                // 💡 RETORNA A MENSAGEM DO ERRO PRISMA
-                return res.status(500).json({ message: `Erro Interno Detalhado: ${error.message}` });
+                return res.status(500).json({ message: 'Erro ao criar pedido.' });
             }
             return res.status(500).json({ message: 'Um erro inesperado ocorreu ao criar o pedido.' });
         }

@@ -1,6 +1,6 @@
 import prisma from '../db/prisma';
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
+import { gerarToken } from '../controllers/jwt';
 
 export const loginService = async (credentials: any) => {
     const { email, senha} = credentials;
@@ -19,17 +19,5 @@ export const loginService = async (credentials: any) => {
         throw new Error('Senha incorreta');
     }
 
-    const jwtSecret = process.env.JWT_SECRET;
-
-    
-    if (!jwtSecret) {
-        throw new Error('JWT_SECRET não está definido nas variáveis de ambiente');
-    }
-
-    const token = jwt.sign({
-        usuarioId: user.id,
-        email: user.email
-    }, jwtSecret, { expiresIn: '8h'});
-
-    return { token };
+    return { token: gerarToken(user) };
 };

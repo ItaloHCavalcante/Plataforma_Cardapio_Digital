@@ -1,17 +1,20 @@
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import Navbar from '../components/layout/navbar/navbar';
+import Footer from '../components/layout/footer/footer';
 import { useAuth } from '../hooks/useAuth';
-import { Box, CircularProgress } from '@mui/material';
 
-export const PrivateRoute = () => {
-    const { signed, loading } = useAuth();
+export function PorPerfil({ role }: { role: 'ROLE_RESTAURANTE' | 'ROLE_CLIENTE' }) {
+  const { user } = useAuth();
+  return user?.role === role ? <Outlet /> : <Navigate to="/dashboard" replace />;
+}
 
-    if (loading) {
-        return (
-            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-                <CircularProgress />
-            </Box>
-        );
-    }
-
-    return signed ? <Outlet /> : <Navigate to="/login" />;
-};
+export function PrivateRoute() {
+  const { signed } = useAuth();
+  const { pathname } = useLocation();
+  if (!signed) return <Navigate to="/login" state={{ destino: pathname }} replace />;
+  return <div className="app-shell">
+    <Navbar />
+    <main className="wrap content"><Outlet /></main>
+    <Footer />
+  </div>;
+}

@@ -33,6 +33,7 @@ app.use('/api/estabelecimentos', estabelecimentoRoute);
 app.use('/api/produtos', produtoRoute);
 app.use('/api/pedidos', pedidoRoute);
 
+app.use('/demo', express.static(path.resolve(__dirname, '..', 'demo')));
 app.use('/uploads', express.static(path.resolve(__dirname, '..', 'uploads')));
 app.use('/api/upload', uploadRoute);
 

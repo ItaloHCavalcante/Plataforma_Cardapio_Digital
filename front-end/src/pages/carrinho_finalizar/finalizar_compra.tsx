@@ -1,230 +1,95 @@
-import React, { useState, useEffect } from 'react';
-import { 
-    Box, 
-    Typography, 
-    Button, 
-    Paper, 
-    Grid as Grid, 
-    IconButton, 
-    Divider, 
-    Container, 
-    Alert, 
-    TextField,
-    Avatar // Importei Avatar para garantir que a foto fique bonita
-} from '@mui/material';
-import AddCircleIcon from '@mui/icons-material/AddCircle';
-import RemoveCircleIcon from '@mui/icons-material/RemoveCircle';
-import { useNavigate } from 'react-router-dom';
-import Navbar from '../../components/layout/navbar/navbar';
-import Footer from '../../components/layout/footer/footer';
-import { pedidoService, type PedidoInput } from '../../services/pedidoService';
-import { carrinhoService, type ItemCarrinho } from '../../services/carrinhoService';
+import { useEffect, useState } from 'react';
+import { Button, Alert, RadioGroup, Radio, FormControlLabel, CircularProgress } from '@mui/material';
+import Cart from '@mui/icons-material/ShoppingBagOutlined';
+import { Link, useNavigate } from 'react-router-dom';
+import { isAxiosError } from 'axios';
+import { pedidoService } from '../../services/pedidoService';
+import { carrinhoService } from '../../services/carrinhoService';
+import CamposEndereco from '../../components/CamposEndereco';
+import { lerEndereco, meuEndereco, type Endereco } from '../../services/endereco';
+import Quantidade from '../../components/Quantidade';
+import { foto, moeda } from '../../components/display';
 
-const PRIMARY_ORANGE = '#FF7F3A';
-// 1. URL do Back-end
-const API_BASE_URL = 'http://localhost:3000';
+export default function FinalizarPedido() {
+  const navigate = useNavigate();
+  const [items, setItems] = useState(carrinhoService.obterCarrinho);
+  const [salvo, setSalvo] = useState<Endereco | null>();
+  const [outro, setOutro] = useState(false);
+  const [erroPerfil, setErroPerfil] = useState(false);
+  useEffect(() => {
+    meuEndereco().then(setSalvo).catch(() => {
+      setErroPerfil(true);
+      setSalvo(null);
+    });
+  }, []);
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const total = items.reduce((sum, item) => sum + item.preco * item.quantidade, 0);
 
-const Finalizar_pedido = () => {
-    const navigate = useNavigate();
-    const [items, setItems] = useState<ItemCarrinho[]>([]);
-    const [endereco, setEndereco] = useState('');
-    const [error, setError] = useState('');
-
-    useEffect(() => {
-        const itensSalvos = carrinhoService.obterCarrinho();
-        setItems(itensSalvos);
-    }, []);
-
-    // 2. Função para corrigir a URL da imagem
-    const getImageUrl = (url: string | null | undefined) => {
-        if (!url) return undefined;
-        if (url.startsWith('http')) return url;
-        return `${API_BASE_URL}${url}`;
-    };
-
-    const totalValue = items.reduce((sum, item) => sum + item.preco * item.quantidade, 0);
-
-    const handleQuantityChange = (id: number, delta: number) => {
-        const itemAtual = items.find(i => i.id === id);
-        if(itemAtual) {
-            const novaQtd = itemAtual.quantidade + delta;
-            const itensAtualizados = carrinhoService.atualizarQuantidade(id, novaQtd);
-            setItems(itensAtualizados);
-        }
-    };
-
-    const handleFinalizar = async () => {
-        setError('');
-
-        if (items.length === 0) {
-            setError('Seu carrinho está vazio.');
-            return;
-        }
-
-        if (!endereco) {
-            setError('Por favor, insira o endereço de entrega.');
-            return;
-        }
-
-        try {
-            const estabelecimentoId = items[0].estabelecimentoId;
-
-            const pedido: PedidoInput = {
-                estabelecimentoId: estabelecimentoId,
-                endereco: endereco,
-                itens: items.map(i => ({
-                    produtoId: i.id,
-                    quantidade: i.quantidade,
-                })),
-            };
-
-            await pedidoService.criar(pedido);
-            carrinhoService.limparCarrinho();
-            alert('Pedido realizado com sucesso!');
-            navigate('/dashboard'); 
-
-        } catch (e: any) {
-            console.log("Resposta completa do erro:", e.response);
-            
-            setError(e.response?.data?.message || 'Erro ao processar o pedido. Tente novamente.');
-        }
-    };
-
-    const OrderItemComponent = ({ item }: { item: ItemCarrinho }) => (
-        <Box sx={{ display: 'flex', alignItems: 'center', py: 2, borderBottom: '1px solid #f0f0f0' }}>
-            {/* 3. Imagem corrigida usando Avatar e getImageUrl */}
-            <Avatar
-                variant="rounded"
-                src={getImageUrl(item.imagemUrl) || undefined}
-                alt={item.nome}
-                sx={{ width: 70, height: 70, mr: 2, bgcolor: '#eee' }}
-            />
-            
-            <Box sx={{ flexGrow: 1, mr: 2 }}>
-                <Typography variant="body1" fontWeight="600">{item.nome}</Typography>
-                <Typography variant="caption" color="text.secondary">Valor unitário: R$ {Number(item.preco).toFixed(2).replace('.', ',')}</Typography>
-            </Box>
-
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <IconButton 
-                    size="small" 
-                    onClick={() => handleQuantityChange(item.id, -1)}
-                    sx={{ color: PRIMARY_ORANGE, p: 0 }}
-                >
-                    <RemoveCircleIcon fontSize="large" />
-                </IconButton>
-
-                <Typography variant="body1" sx={{ minWidth: 24, textAlign: 'center', fontWeight: 'bold' }}>
-                    {item.quantidade}
-                </Typography>
-                
-                <IconButton 
-                    size="small" 
-                    onClick={() => handleQuantityChange(item.id, 1)}
-                    sx={{ color: PRIMARY_ORANGE, p: 0 }}
-                >
-                    <AddCircleIcon fontSize="large" />
-                </IconButton>
-            </Box>
-        </Box>
-    );
-    
-    if (items.length === 0) {
-        return (
-            <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: '#f5f5f5' }}>
-                <Navbar />
-                <Container maxWidth="sm" sx={{ my: 4, flexGrow: 1 }}>
-                    <Alert severity="info" sx={{ mt: 4 }}>Seu carrinho está vazio.</Alert>
-                </Container>
-                <Footer />
-            </Box>
-        );
+  async function confirmar(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError('');
+    setSaving(true);
+    try {
+      await pedidoService.criar({
+        estabelecimentoId: items[0].estabelecimentoId,
+        endereco: salvo && !outro ? undefined : lerEndereco(new FormData(event.currentTarget)),
+        itens: items.map(i => ({ produtoId: i.id, quantidade: i.quantidade })),
+      });
+      carrinhoService.limparCarrinho();
+      alert('Pedido realizado com sucesso!');
+      navigate('/dashboard');
+    } catch (e) {
+      setError((isAxiosError(e) && e.response?.data?.message) || 'Erro ao processar o pedido. Tente novamente.');
+    } finally {
+      setSaving(false);
     }
+  }
 
-    return (
-        <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: '#f5f5f5' }}>
-            <Navbar />
-            
-            <Container component="main" maxWidth="md" sx={{ my: 4, flexGrow: 1 }}>
-                <Paper elevation={0} sx={{ p: { xs: 2, md: 4 }, borderRadius: 2, boxShadow: 3 }}>
-                    
-                    <Typography variant="h4" fontWeight="bold" textAlign="center" sx={{ mb: 4, color: '#333' }}>
-                        Finalizar Pedido
-                    </Typography>
+  if (!items.length) return <div className="panel empty">
+    <Cart /><h1>Seu carrinho está vazio</h1>
+    <Button component={Link} variant="contained" to="/dashboard">Explorar restaurantes</Button>
+  </div>;
 
-                    {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-
-                    <Grid container spacing={4}>
-                        <Grid size={{ xs: 12, md: 7 }}>
-                            <Typography variant="h6" fontWeight="bold" sx={{ mb: 2, borderBottom: '2px solid #eee', pb: 1 }}>
-                                Resumo dos Itens
-                            </Typography>
-                            <Box>
-                                {items.map(item => (
-                                    <OrderItemComponent key={item.id} item={item} />
-                                ))}
-                            </Box>
-                        </Grid>
-
-                        <Grid size={{ xs: 12, md: 5 }}>
-                            <Paper sx={{ p: 3, bgcolor: '#fafafa', border: '1px solid #eee', borderRadius: 2 }}>
-                                <Typography variant="h6" fontWeight="bold" sx={{ mb: 2 }}>
-                                    Entrega
-                                </Typography>
-
-                                <TextField
-                                    label="Endereço Completo"
-                                    placeholder="Rua, Número, Complemento, Bairro..."
-                                    variant="outlined"
-                                    fullWidth
-                                    margin="dense"
-                                    value={endereco}
-                                    onChange={(e) => setEndereco(e.target.value)}
-                                    sx={{ mb: 2, bgcolor: 'white' }}
-                                    multiline
-                                    rows={3}
-                                />
-                                
-                                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                                    <Typography variant="body2" color="text.secondary">Subtotal:</Typography>
-                                    <Typography variant="body2">R$ {totalValue.toFixed(2).replace('.', ',')}</Typography>
-                                </Box>
-                                
-                                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
-                                    <Typography variant="body2" color="text.secondary">Taxa de Entrega:</Typography>
-                                    <Typography variant="body2">R$ 5,00</Typography>
-                                </Box>
-
-                                <Divider sx={{ my: 2 }} />
-
-                                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 3 }}>
-                                    <Typography variant="h6" fontWeight="bold">Total:</Typography>
-                                    <Typography variant="h6" fontWeight="bold" color="primary">R$ {(totalValue + 5).toFixed(2).replace('.', ',')}</Typography>
-                                </Box>
-                                
-                                <Button
-                                    variant="contained"
-                                    onClick={handleFinalizar}
-                                    fullWidth
-                                    size="large"
-                                    sx={{ 
-                                        py: 1.5,
-                                        backgroundColor: PRIMARY_ORANGE,
-                                        fontWeight: 'bold',
-                                        fontSize: '1rem',
-                                        '&:hover': { backgroundColor: '#E56D30' }
-                                    }}
-                                >
-                                    Confirmar Pedido
-                                </Button>
-                            </Paper>
-                        </Grid>
-                    </Grid>
-                </Paper>
-            </Container>
-            <Footer />
-        </Box>
-    );
-};
-
-export default Finalizar_pedido;
+  return <>
+    <Link className="back" to={'/restaurante/' + items[0].estabelecimentoId}>← Voltar ao cardápio</Link>
+    <h1>Finalizar pedido</h1>
+    <div className="split checkout">
+      <section className="panel">
+        <h2>Seu carrinho</h2>
+        {items.map(item => <div className="cart-line" key={item.id}>
+          {item.imagemUrl && <img src={foto(item.imagemUrl)} alt="" />}
+          <div><h3>{item.nome}</h3><p>{moeda(item.preco)} por unidade</p></div>
+          <Quantidade removivel valor={item.quantidade} onChange={n => setItems(carrinhoService.atualizarQuantidade(item.id, n))} />
+          <strong>{moeda(item.preco * item.quantidade)}</strong>
+        </div>)}
+      </section>
+      <form className="panel fields" onSubmit={confirmar}>
+        <h2>Entrega</h2>
+        {salvo === undefined ? <CircularProgress size={24} /> : <>
+          {salvo ? <RadioGroup aria-label="Endereço de entrega" value={outro ? 'outro' : 'salvo'}
+            onChange={e => setOutro(e.target.value === 'outro')}>
+            <FormControlLabel value="salvo" control={<Radio />} label="Usar endereço salvo" />
+            <div className="saved-address">
+              <strong>{salvo.rua}, {salvo.numero}</strong>
+              <div>{salvo.bairro}, {salvo.cidade}</div>
+              <Link to="/meu-endereco?voltar=carrinho">Editar endereço salvo</Link>
+            </div>
+            <FormControlLabel value="outro" control={<Radio />} label="Outro endereço para este pedido" />
+          </RadioGroup> : erroPerfil
+            ? <Alert severity="warning">Não foi possível consultar o perfil. Informe o endereço abaixo.</Alert>
+            : <Link to="/meu-endereco?voltar=carrinho">Salvar um endereço no perfil</Link>}
+          {(!salvo || outro) && <div className="fields">
+            <p>Este endereço será usado apenas neste pedido.</p>
+            <CamposEndereco />
+          </div>}
+        </>}
+        <div className="line">Subtotal <span>{moeda(total)}</span></div>
+        <div className="line">Entrega estimada <span>{moeda(5)}</span></div>
+        <h3 className="line">Total estimado <span>{moeda(total + 5)}</span></h3>
+        {error && <Alert severity="error">{error}</Alert>}
+        <Button type="submit" variant="contained" disabled={saving || salvo === undefined}>{saving ? 'Enviando…' : 'Confirmar pedido'}</Button>
+      </form>
+    </div>
+  </>;
+}

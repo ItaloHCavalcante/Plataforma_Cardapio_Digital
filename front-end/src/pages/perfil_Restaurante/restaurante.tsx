@@ -1,176 +1,132 @@
-import React, { useState, useEffect } from 'react';
-import { Box, Typography, CircularProgress, Alert, Avatar } from '@mui/material';
-import AccountCircleIcon from '@mui/icons-material/AccountCircle';
-import { Link as MuiRouterLink, useParams } from 'react-router-dom';
+import QRCodeRestaurante from '../../components/QRCodeRestaurante';
+import { useState, useEffect } from 'react';
+import { Alert, Button, CircularProgress, Snackbar, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
+import Editor from '../../components/Editor';
+import Add from '@mui/icons-material/Add';
+import Dish from '@mui/icons-material/RestaurantMenu';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import Navbar from '../../components/layout/navbar/navbar';
-import Paper from '@mui/material/Paper';
-import AddBoxIcon from '@mui/icons-material/AddBox';
-import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
-import Footer from '../../components/layout/footer/footer';
 import { estabelecimentoService, type Estabelecimento } from '../../services/estabelecimentoService';
 import { produtoService, type Produto } from '../../services/produtoService';
-import ModalFazerPedido from '../../components/ModalPedido/ModalFazerPedido'; 
+import ModalFazerPedido from '../../components/ModalPedido/ModalFazerPedido';
+import { foto, moeda } from '../../components/display';
 
-const API_BASE_URL = 'http://localhost:3000';
+export default function Restaurante() {
+  const { id } = useParams();
+  const { hash } = useLocation();
+  const { user } = useAuth();
+  const [restaurante, setRestaurante] = useState<Estabelecimento>();
+  const [produtos, setProdutos] = useState<Produto[]>([]);
+  const [error, setError] = useState(false);
+  const [produto, setProduto] = useState<Produto | null>(null);
+  const navigate = useNavigate();
+  const [edicao, editar] = useState<Produto | Estabelecimento>();
+  const [exclusao, excluir] = useState<Produto | Estabelecimento>();
+  const [falha, setFalha] = useState(false);
+  const [salvando, setSalvando] = useState(false);
+  const [versao, atualizar] = useState(0);
+  const [added, setAdded] = useState(false);
 
-const Restaurante = () => {
-    const { id } = useParams<{ id: string }>();
-    const { user } = useAuth();
-    const [restaurante, setRestaurante] = useState<Estabelecimento | null>(null);
-    const [produtos, setProdutos] = useState<Produto[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState('');
-
-    // --- ESTADOS PARA O MODAL DE PEDIDO ---
-    const [modalOpen, setModalOpen] = useState(false);
-    const [produtoSelecionado, setProdutoSelecionado] = useState<Produto | null>(null);
-
-    const getImageUrl = (url: string | null | undefined) => {
-        if (!url) return undefined;
-        if (url.startsWith('http')) return url;
-        return `${API_BASE_URL}${url}`;
-    };
-
-    useEffect(() => {
-        const fetchData = async () => {
-            if (!id) return;
-            try {
-                setLoading(true);
-                const restauranteData = await estabelecimentoService.buscarPorId(Number(id));
-                setRestaurante(restauranteData);
-                const produtosData = await produtoService.listarPorEstabelecimento(restauranteData.id);
-                setProdutos(produtosData || []);
-            } catch (err: any) {
-                console.error(err);
-                setError("Erro ao carregar dados.");
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchData();
-    }, [id]);
-
-    const userId = user?.usuarioId ? Number(user.usuarioId) : null;
-    const donoId = restaurante?.usuarioId ? Number(restaurante.usuarioId) : null;
-    const isDono = userId !== null && donoId !== null && userId === donoId;
-
-    // Função para abrir o modal de pedido
-    const handleAbrirPedido = (produto: Produto) => {
-        if (isDono) {
-            alert("O dono do estabelecimento não pode fazer pedidos no próprio restaurante.");
-            return;
+  useEffect(() => {
+    let active = true;
+    Promise.all([estabelecimentoService.buscarPorId(Number(id)), produtoService.listarPorEstabelecimento(Number(id))])
+      .then(([rest, itens]) => {
+        if (active) {
+          setRestaurante(rest);
+          setProdutos(itens);
         }
-        setProdutoSelecionado(produto);
-        setModalOpen(true);
-    };
+      }).catch(() => { if (active) setError(true); });
+    return () => { active = false; };
+  }, [id, versao]);
 
-    return(
-        <Box sx={{ backgroundColor:'#ffffff', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-            <Navbar/>
+  useEffect(() => {
+    if (hash && produtos.length) {
+      document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'center' });
+    }
+  }, [hash, produtos]);
 
-            {loading && <Box sx={{ display: 'flex', justifyContent: 'center', my: 4 }}><CircularProgress /></Box>}
-            {error && <Alert severity="error" sx={{ mx: 4 }}>{error}</Alert>}
+  if (error) return <Alert severity="error">Não foi possível carregar o cardápio.</Alert>;
+  if (!restaurante) return <CircularProgress />;
+  const dono = user?.role === 'ROLE_RESTAURANTE' && user.usuarioId === restaurante.usuarioId;
+  const cliente = user?.role === 'ROLE_CLIENTE';
+  const gerencia = dono || user?.role === 'ROLE_ADMIN';
 
-            {restaurante && !loading && (
-                <>
-                <Box sx={{ maxWidth: 1050, margin: '0 auto', display: 'flex', alignItems: 'center', my: 4 }}>
-                    <Box sx={{ position: 'relative', left: '15%', transform: 'translateX(-50%)' }}>
-                        <Avatar
-                            src={getImageUrl(restaurante.capaUrl) || undefined}
-                            sx={{
-                                width: { xs: 120, sm: 150, md: 200 }, 
-                                height: { xs: 120, sm: 150, md: 200 },
-                                border: '4px solid', borderColor: 'primary.main',
-                                boxShadow: 3, bgcolor: '#ccc'
-                            }}
-                        >
-                            <AccountCircleIcon sx={{ fontSize: 80, color: '#fff' }} />
-                        </Avatar>
-                    </Box>
-                    
-                    <Box sx={{ ml: -4, position:'relative', left: '10%' }}>
-                        <Typography variant="h4" fontWeight="bold">{restaurante.nome}</Typography>
-                        <Typography color="text.secondary">{restaurante.endereco}</Typography>
-                        <Typography variant="body1" sx={{ mt: 1 }}>{restaurante.descricao}</Typography>
-                    </Box>
+  if (edicao) return <Editor atual={edicao} restauranteId={'preco' in edicao ? restaurante.id : undefined}
+    onClose={saved => {
+      editar(undefined);
+      if (saved) atualizar(v => v + 1);
+    }} />;
 
-                    <Box sx={{ ml: '10vw', mr: 8, display: 'flex', flexDirection: 'column', alignItems:'center'}}>
-                        {isDono && (
-                            <MuiRouterLink 
-                                to={`/restaurante/${restaurante.id}/adicionar-item`} 
-                                style={{ textDecoration: 'none', color: 'inherit', display: 'flex', flexDirection: 'column', alignItems:'center' }}
-                            >
-                                <AddBoxIcon color="primary" sx={{ fontSize: 50 }}/>
-                                <Typography variant='subtitle2' color="primary" fontWeight="bold">Adicionar Prato</Typography>
-                            </MuiRouterLink>
-                        )}
-                    </Box>
-                </Box>
+  async function confirmar() {
+    if (!exclusao) return;
+    setSalvando(true);
+    try {
+      if ('preco' in exclusao) {
+        await produtoService.deletar(exclusao.id);
+        setProdutos(lista => lista.filter(p => p.id !== exclusao.id));
+      } else {
+        await estabelecimentoService.excluir(exclusao.id);
+        navigate('/dashboard', { replace: true });
+      }
+      excluir(undefined);
+    } catch {
+      setFalha(true);
+    } finally {
+      setSalvando(false);
+    }
+  }
 
-                <Box sx={{ my: 6, borderBottom: '1px solid #ddd', maxWidth: 1050, margin: '0 auto'}} />
-                
-                <Paper elevation={0} sx={{ display:'flex', flexDirection: 'column', alignItems: 'center', maxWidth: 900, margin: '0 auto', mt: 4, mb: 4, backgroundColor: 'transparent' }}>
-                    <Typography variant="h5" component="h2" fontWeight="bold" sx={{ mb: 4 }}>
-                        Menu
-                    </Typography>
+  function acoes(item: Produto | Estabelecimento) {
+    const tipo = 'preco' in item ? 'prato' : 'restaurante';
+    return <div className="management">
+      {dono && !('preco' in item) && <QRCodeRestaurante id={item.id} nome={item.nome} />}
+      {dono && <Button color="inherit" onClick={() => editar(item)}>Editar {tipo}</Button>}
+      <Button color="error" onClick={() => { setFalha(false); excluir(item); }}>Excluir {tipo}</Button>
+    </div>;
+  }
 
-                    {produtos.length === 0 && (
-                        <Alert severity="info" sx={{ width: '100%', maxWidth: 600 }}>
-                            Este restaurante ainda não cadastrou nenhum prato.
-                        </Alert>
-                    )}
-
-                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, width: '120%', maxWidth: 850 }}>
-                        {produtos.map((item) => (
-                            <Box 
-                                key={item.id} 
-                                sx={{ 
-                                    display: 'flex', 
-                                    alignItems: 'center', 
-                                    p: 2, 
-                                    boxShadow: 1, 
-                                    borderRadius: 2,
-                                    // Adicionar efeito de hover para indicar interatividade
-                                    transition: '0.2s',
-                                    '&:hover': { boxShadow: 3, cursor: !isDono ? 'pointer' : 'default' }
-                                }}
-                                onClick={() => !isDono && handleAbrirPedido(item)} // Clique no card abre o pedido
-                            >
-                                <Avatar variant="rounded" src={getImageUrl(item.imagemUrl) || undefined} sx={{ width: 80, height: 80, mr: 2 }} />
-                                <Box sx={{ flex: 1}}>
-                                    <Typography fontWeight="bold">{item.nome}</Typography>
-                                    <Typography variant="body2">{item.descricao}</Typography>
-                                </Box>
-                                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 1, ml: 2 }}>
-                                    <Typography fontWeight="bold" color="primary">R$ {Number(item.preco).toFixed(2).replace('.', ',')}</Typography>
-                                    
-                                    {!isDono && (
-                                        <Box sx={{ display: 'flex', alignItems: 'center', color: 'primary.main', fontSize: '0.8rem' }}>
-                                            <ShoppingCartIcon fontSize="small" sx={{ mr: 0.5 }} />
-                                            Pedir
-                                        </Box>
-                                    )}
-                                </Box>
-                            </Box>
-                        ))}
-                    </Box>
-                </Paper>
-
-                {/* --- COMPONENTE DO MODAL --- */}
-                {restaurante && (
-                    <ModalFazerPedido 
-                        open={modalOpen} 
-                        onClose={() => setModalOpen(false)} 
-                        produto={produtoSelecionado}
-                        estabelecimentoId={restaurante.id}
-                    />
-                )}
-                </>
-            )}
-            <Footer/>
-        </Box>
-    );
-};
-
-export default Restaurante;
+  return <>
+    <Link className="back" to="/dashboard">← Restaurantes</Link>
+    <section className="panel profile">
+      {restaurante.capaUrl && <img src={foto(restaurante.capaUrl)} alt="" />}
+      <div>
+        <h1>{restaurante.nome}</h1>
+        <p>{restaurante.descricao}</p>
+        <small>{restaurante.endereco}</small>
+        {gerencia && acoes(restaurante)}
+      </div>
+    </section>
+    <div className="section-title">
+      <h2>Cardápio</h2>
+      {dono && <Button component={Link} variant="contained" startIcon={<Add />} to={'/restaurante/' + id + '/adicionar-item'}>Adicionar prato</Button>}
+    </div>
+    {!produtos.length && <div className="panel empty">Ainda não há pratos neste cardápio.</div>}
+    <div className="dishes">
+      {produtos.map(item => <article id={'item-' + item.id} aria-current={hash === '#item-' + item.id ? 'location' : undefined} className="panel dish" key={item.id}>
+        <div className="cover">{item.imagemUrl ? <img src={foto(item.imagemUrl)} alt="" /> : <Dish />}</div>
+        <div className="details">
+          <h3>{item.nome}</h3>
+          <p>{item.descricao}</p>
+          <strong>{moeda(item.preco)}</strong>
+          {gerencia && acoes(item)}
+        </div>
+        {cliente && <button className="order-add" type="button" aria-label={'Pedir ' + item.nome} onClick={() => setProduto(item)}><Add /></button>}
+      </article>)}
+    </div>
+    <Dialog open={!!exclusao} onClose={() => !salvando && excluir(undefined)}>
+      <DialogTitle>Excluir {exclusao?.nome}?</DialogTitle>
+      <DialogContent>
+        {exclusao && 'preco' in exclusao ? 'O prato sairá do cardápio.' : 'O restaurante e seus pratos sairão do catálogo.'}
+        {' '}Os pedidos anteriores serão preservados.
+        {falha && <Alert severity="error">Não foi possível concluir a exclusão.</Alert>}
+      </DialogContent>
+      <DialogActions>
+        <Button color="inherit" disabled={salvando} onClick={() => excluir(undefined)}>Cancelar</Button>
+        <Button variant="contained" color="error" disabled={salvando} onClick={confirmar}>Excluir</Button>
+      </DialogActions>
+    </Dialog>
+    {produto && <ModalFazerPedido produto={produto} estabelecimentoId={restaurante.id}
+      onClose={() => setProduto(null)} onAdded={() => setAdded(true)} />}
+    <Snackbar open={added} onClose={() => setAdded(false)} autoHideDuration={4000} message="Item adicionado" action={<Button component={Link} to="/finalizar-pedido">Ver carrinho</Button>} />
+  </>;
+}

@@ -62,6 +62,8 @@ model Estabelecimento {
   capaUrl   String?
   endereco  String?
   ativo     Boolean @default(true)
+  deliveryAtivo Boolean @default(true)
+  mesas     String[] @default([])
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -96,7 +98,8 @@ model Produto {
 model Pedido {
   id        Int          @id @default(autoincrement())
   total     Float
-  endereco      String
+  endereco  String?
+  mesa      String?
   status    StatusPedido @default(PENDENTE)
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt

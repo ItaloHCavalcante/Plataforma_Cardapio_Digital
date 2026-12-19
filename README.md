@@ -21,13 +21,41 @@ O PostgreSQL usa a porta local 5432. Os dados ficam no volume do Compose e os ar
 Use `docker compose logs -f` para acompanhar a inicialização e `docker compose down` para parar os serviços preservando o banco.
 Depois de editar o código, execute `docker compose up -d --build` novamente.
 
-## Entregas
+## Delivery e pedidos na mesa
+
+Cada restaurante escolhe um modo de atendimento no próprio perfil. O delivery começa ativo, inclusive para os restaurantes já cadastrados.
+
+| O que o cliente vê | Delivery ativo | Delivery desativado |
+| --- | --- | --- |
+| Lista de restaurantes | Restaurante disponível | Restaurante oculto |
+| Pesquisa por nome ou prato | Resultados clicáveis | Restaurante e pratos em cinza, sem link |
+| Finalização | Endereço de entrega | Mesa escolhida, sem taxa de entrega |
+
+### Configurar as mesas
+
+1. Entre como responsável e abra o restaurante em **Meus restaurantes**.
+2. Em **Atendimento**, desligue o delivery.
+3. Clique em **+ Adicionar mesa** para cada mesa e digite um identificador, como `01`, `A2` ou `Varanda`. Para renomear, edite o campo. Para remover, clique no **×** ao lado dele.
+4. Clique em **Salvar atendimento**. Se a lista ficar vazia, os clientes ainda poderão consultar o cardápio, mas não poderão fazer pedidos.
+5. No perfil, use **QR Code → Baixar PNG** e imprima o mesmo código para todas as mesas. Consulte [como testar o QR Code no celular](#qr-code-do-restaurante).
+
+Para voltar a receber entregas, ligue o delivery e clique em **Salvar atendimento**. As mesas salvas ficam disponíveis para a próxima vez que você desativar o delivery.
+
+### Fazer um pedido na mesa
+
+O cliente lê o QR Code do perfil e, se necessário, entra ou cria uma conta. O site abre o restaurante automaticamente. Em **Pedido na mesa**, o cliente escolhe a mesa para liberar os botões de adicionar pratos. No carrinho, pode conferir ou trocar a mesa antes de clicar em **Confirmar pedido**. O endereço salvo no perfil permanece inalterado.
+
+Se o restaurante mudar o modo de atendimento ou remover a mesa enquanto o carrinho estiver aberto, recarregue a página e confira o destino antes de confirmar novamente.
+
+### Fazer um pedido por delivery
 
 O cliente pode informar o endereço ao criar a conta ou entrar em **Minha conta → Meu endereço**. Na finalização, selecione o endereço salvo ou preencha **Usar outro endereço**. Ao confirmar a compra, o endereço informado passa a ser o padrão do cliente. Se a compra falhar, o perfil permanece igual.
 
 ### Acompanhamento e histórico
 
-Em **Meus pedidos**, o cliente acompanha pedidos pendentes e em preparo. Em **Comanda**, o restaurante pode iniciar o preparo ou concluir um pedido. Os dois perfis têm uma aba de concluídos com os itens, o valor e o endereço registrados na compra. As listas são atualizadas a cada dez segundos.
+Em **Meus pedidos**, o cliente acompanha pedidos pendentes e em preparo. Em **Comanda**, o restaurante pode iniciar o preparo ou concluir um pedido. Os dois perfis têm uma aba de concluídos com os itens, o valor e o destino registrado na compra. O histórico preserva o endereço ou a identificação da mesa, mesmo que o restaurante renomeie ou remova a mesa depois. As listas são atualizadas a cada dez segundos.
+
+### Endereço de entrega na API
 
 A API recebe o objeto abaixo em `PUT /api/usuarios/profile/endereco` e o devolve no campo `endereco` de `GET /api/usuarios/profile`. Use o token do cliente.
 
@@ -35,7 +63,15 @@ A API recebe o objeto abaixo em `PUT /api/usuarios/profile/endereco` e o devolve
 { "cidade": "Fortaleza", "bairro": "Meireles", "rua": "Rua de Teste", "numero": "100" }
 ```
 
-No cadastro e em `POST /api/pedidos`, envie esse objeto no campo opcional `endereco`. Se o pedido omitir o campo, a API consulta o endereço do cliente autenticado. Sem endereço cadastrado, informe os quatro campos no pedido. O histórico mantém o destino registrado na compra.
+No cadastro e em pedidos de delivery (`POST /api/pedidos`), envie esse objeto no campo opcional `endereco`. Se o pedido omitir o campo, a API consulta o endereço do cliente autenticado. Sem endereço cadastrado, informe os quatro campos no pedido. O histórico mantém o destino registrado na compra.
+
+### Testar os dois modos pela API
+
+Com os serviços do Docker Compose em execução, rode o teste de integração na raiz do projeto. Ele cria dados temporários no banco local e os remove ao final.
+
+```bash
+docker compose exec -T app node < back-end/tests/atendimento.cjs
+```
 
 ## Cardápios personalizados
 
@@ -52,7 +88,7 @@ Para usar nas mesas, abra o sistema pelo endereço acessível aos celulares ante
 
 ## QR Code do restaurante
 
-Na conta de restaurante, abra a própria loja e clique em **QR Code → Baixar PNG**. O código leva ao cardápio após login ou cadastro. A geração é local e utiliza o endereço aberto no navegador.
+Na conta de restaurante, abra a própria loja e clique em **QR Code → Baixar PNG**. O código abre diretamente o perfil em `/restaurante/:id` após login ou cadastro. Já o QR Code de **Meus cardápios** abre a versão pública, onde o cliente precisa selecionar **Fazer pedido** para acessar o perfil. A geração é local e utiliza o endereço aberto no navegador.
 
 Por padrão, `localhost` funciona apenas no computador. Para testar com outro aparelho em uma rede privada de confiança, substitua o exemplo abaixo pelo IP local do computador. O comando altera o endereço de escuta do frontend enquanto o ambiente de teste estiver ativo.
 
@@ -83,11 +119,7 @@ As rotas de catálogo, pedidos, perfil e upload exigem um token de acesso. As im
 docker compose exec -T app node prisma/demo.cjs --recriar-demo
 ```
 
-# Documentação da API - Sistema de Delivery
-
-Esta é a documentação completa para todos os endpoints do backend do Sistema de Delivery.
-
-## Autenticação
+## Documentação da API do Cardápio Digital
 
 As rotas protegidas (marcadas com 🔐) exigem um token de autenticação no cabeçalho da requisição:
 
@@ -158,7 +190,7 @@ Responses:
 GET /api/estabelecimentos
 ```
 
-Lista todos os estabelecimentos que estão ativos (ativo: true).
+Lista os estabelecimentos ativos (`ativo: true`) acessíveis ao perfil autenticado. A resposta inclui `deliveryAtivo` e `mesas`. O frontend usa `deliveryAtivo` para filtrar a lista de clientes e desabilitar resultados na pesquisa. Desligar o delivery mantém o estabelecimento ativo e acessível pelo link direto.
 
 Responses:
 
@@ -213,16 +245,28 @@ Authorization:
 }
 ```
 
+Para receber pedidos nas mesas, envie os campos de atendimento na mesma rota.
+
+```json
+{
+  "deliveryAtivo": false,
+  "mesas": ["01", "A2", "Varanda"]
+}
+```
+
+O campo `mesas` substitui a lista inteira. Cada identificador deve ter de 1 a 40 caracteres após a remoção dos espaços nas extremidades. A validação considera `A2` e `a2` duplicados. Para reativar o delivery e preservar as mesas, envie apenas `{"deliveryAtivo": true}`.
+
 Responses:
 
 * 200 OK: Estabelecimento atualizado.
+* 400 Bad Request: Configuração de delivery inválida ou mesa vazia, repetida ou longa demais.
 * 403 Forbidden: Usuário não é o dono do estabelecimento.
 * 404 Not Found: Estabelecimento não encontrado.
 ```
 🔐 DELETE /api/estabelecimentos/:id
 ```
 
-Desativa um estabelecimento (ativo: false). Apenas o dono pode realizar esta ação.
+Desativa o estabelecimento inteiro (`ativo: false`). O proprietário ou um administrador pode realizar esta ação. Para suspender apenas as entregas, use `PUT` com `deliveryAtivo: false`.
 
 Authorization:
 
@@ -326,13 +370,16 @@ Responses:
 ```
 🔐 POST /api/pedidos
 ```
-Cria um novo pedido para o usuário autenticado.
+Cria um pedido para o cliente autenticado. A API verifica o modo de atendimento no momento da criação.
 
 Authorization:
 
 * Type: Bearer Token
 
-**Request Body:**
+**Delivery com endereço salvo**
+
+Para informar outro endereço, inclua o objeto `endereco` descrito em [Endereço de entrega na API](#endereço-de-entrega-na-api). Omita `mesa`.
+
 ```json
 {
   "estabelecimentoId": 1,
@@ -342,10 +389,26 @@ Authorization:
   ]
 }
 ```
+
+**Pedido na mesa**
+
+Com o delivery desativado, envie `mesa` exatamente como consta na lista do restaurante e omita `endereco`. Use uma string para preservar zeros à esquerda.
+
+```json
+{
+  "estabelecimentoId": 1,
+  "mesa": "01",
+  "itens": [
+    { "produtoId": 1, "quantidade": 2 }
+  ]
+}
+```
+
 Responses:
 
-* 201 Created: Pedido criado com sucesso.
-* 404 Not Found: Um dos produtos ou o estabelecimento não foi encontrado.
+* 201 Created: Pedido criado. A resposta inclui `mesa` e `endereco`. O campo que não se aplica ao pedido recebe `null`.
+* 400 Bad Request: Restaurante indisponível, itens inválidos, endereço ausente no delivery, mesa inválida ou destino incompatível com o modo de atendimento.
+* 404 Not Found: Produto indisponível ou pertencente a outro restaurante.
 
 ```
 🔐 GET /api/pedidos

@@ -8,7 +8,8 @@ import { estabelecimentoService, type Estabelecimento } from '../../services/est
 export default function Dashboard({ todos = false }) {
   const { user } = useAuth();
   const cliente = user?.role === 'ROLE_CLIENTE';
-  const [lista, setLista] = useState<Estabelecimento[]>([]);
+  const [dados, setLista] = useState<Estabelecimento[]>([]);
+  const lista = cliente ? dados.filter(r => r.deliveryAtivo) : dados;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   useEffect(() => {

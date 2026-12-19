@@ -10,12 +10,14 @@ export interface PedidoInput {
     estabelecimentoId: number;
     itens: ItemPedido[];
     endereco?: Endereco;
+    mesa?: string;
 }
 
 export interface Pedido {
     id: number;
     total: number;
-    endereco: string;
+    endereco: string | null;
+    mesa: string | null;
     status: 'PENDENTE' | 'EM_PREPARO' | 'CONCLUIDO' | 'CANCELADO';
 }
 

@@ -17,6 +17,8 @@ export interface Estabelecimento {
     cnpj: string | null;
     capaUrl: string | null;
     ativo: boolean;
+    deliveryAtivo: boolean;
+    mesas: string[];
     usuarioId: number;
 }
 
@@ -34,6 +36,8 @@ export const estabelecimentoService = {
         return response.data.url;
     },
 
+    atendimento: (id: number, dados: Pick<Estabelecimento, 'deliveryAtivo' | 'mesas'>) =>
+        api.put<Estabelecimento>('/estabelecimentos/' + id, dados),
     editar: (id: number, dados: EstabelecimentoInput) => api.put('/estabelecimentos/' + id, dados),
     excluir: (id: number) => api.delete('/estabelecimentos/' + id),
 

@@ -12,7 +12,7 @@ interface EstabelecimentoCreateData {
     ativo: boolean;
 }
 
-type EstabelecimentoUpdateData = Partial<Pick<Estabelecimento, 'nome' | 'endereco' | 'cnpj' | 'descricao' | 'capaUrl'>>;
+type EstabelecimentoUpdateData = Partial<Pick<Estabelecimento, 'nome' | 'endereco' | 'cnpj' | 'descricao' | 'capaUrl' | 'deliveryAtivo' | 'mesas'>>;
 
 export class EstabelecimentoService {
     async create(data: EstabelecimentoCreateData): Promise<Estabelecimento> {

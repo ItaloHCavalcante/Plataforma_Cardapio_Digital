@@ -5,6 +5,7 @@ export interface ItemCarrinho {
     quantidade: number;
     imagemUrl?: string;
     estabelecimentoId: number;
+    mesa?: string;
 }
 
 const CHAVE_CARRINHO = '@Cardapiu:carrinho';
@@ -27,6 +28,13 @@ export const carrinhoService = {
         const strCarrinho = localStorage.getItem(CHAVE_CARRINHO);
         if (!strCarrinho) return [];
         return JSON.parse(strCarrinho);
+    },
+
+    selecionarMesa: (estabelecimentoId: number, mesa: string) => {
+        const itens = carrinhoService.obterCarrinho();
+        if (itens[0]?.estabelecimentoId === estabelecimentoId) {
+            localStorage.setItem(CHAVE_CARRINHO, JSON.stringify(itens.map(item => ({ ...item, mesa }))));
+        }
     },
 
     atualizarQuantidade: (id: number, novaQuantidade: number) => {

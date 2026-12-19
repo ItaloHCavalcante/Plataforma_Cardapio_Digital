@@ -1,25 +1,24 @@
 # Cardápio Digital
 
-## Teste local com Docker Compose
+## Como rodar o projeto
 
-Na raiz do projeto, gere uma chave de autenticação no primeiro uso e inicie os serviços.
+Você precisa do Docker com o Compose compatível com `include` e do OpenSSL. Na raiz do projeto, execute os comandos abaixo em um terminal Bash.
 
 ```bash
 test -f back-end/.env || (umask 077 && echo "JWT_SECRET=$(openssl rand -hex 32)" > back-end/.env)
 docker compose up -d --build
+docker compose ps
 ```
 
-Se já existir um arquivo `back-end/.env`, confira se ele contém `JWT_SECRET`.
-O backend aplica as migrações do Prisma quando o PostgreSQL está pronto.
+Se `back-end/.env` já existir, confira se ele contém uma chave `JWT_SECRET`. O primeiro comando preserva o arquivo existente. O backend aguarda o PostgreSQL ficar pronto e aplica as migrações do Prisma automaticamente.
 
-- [Frontend React](http://localhost:5173/home)
-- [Cadastro de usuário](http://localhost:5173/cadastro-usuario)
-- [API](http://localhost:3000/)
-- [Swagger](http://localhost:3000/api-docs/)
+**Abra a [página inicial](http://localhost:5173/home)**. Use [Criar conta](http://localhost:5173/cadastro-usuario) para cadastrar um cliente ou [Começar agora](http://localhost:5173/cadastro-parceiro) para cadastrar o responsável e seu restaurante. Cada conta precisa de um e-mail próprio.
 
-O PostgreSQL usa a porta local 5432. Os dados ficam no volume do Compose e os arquivos enviados ficam em `back-end/uploads`.
-Use `docker compose logs -f` para acompanhar a inicialização e `docker compose down` para parar os serviços preservando o banco.
-Depois de editar o código, execute `docker compose up -d --build` novamente.
+| Serviço | Endereço local |
+| --- | --- |
+| Frontend | [Página inicial](http://localhost:5173/home) e [login](http://localhost:5173/login) |
+| Backend | [API](http://localhost:3000/) e [Swagger](http://localhost:3000/api-docs/) |
+| PostgreSQL | `127.0.0.1:5432`, banco `cardapiodb` |
 
 ## Delivery e pedidos na mesa
 
@@ -49,7 +48,7 @@ Se o restaurante mudar o modo de atendimento ou remover a mesa enquanto o carrin
 
 ### Fazer um pedido por delivery
 
-O cliente pode informar o endereço ao criar a conta ou entrar em **Minha conta → Meu endereço**. Na finalização, selecione o endereço salvo ou preencha **Usar outro endereço**. Ao confirmar a compra, o endereço informado passa a ser o padrão do cliente. Se a compra falhar, o perfil permanece igual.
+Um banco novo começa vazio. Para testar os três perfis, você pode carregar cinco restaurantes, quinze pratos com fotos e quatro pedidos. Aguarde a inicialização do backend antes de executar a carga.
 
 ### Acompanhamento e histórico
 
@@ -268,103 +267,69 @@ Responses:
 
 Desativa o estabelecimento inteiro (`ativo: false`). O proprietário ou um administrador pode realizar esta ação. Para suspender apenas as entregas, use `PUT` com `deliveryAtivo: false`.
 
-Authorization:
+| Ação | Comando |
+| --- | --- |
+| Acompanhar a inicialização | `docker compose logs -f app frontend` |
+| Reconstruir após alterar o código | `docker compose up -d --build` |
+| Parar os serviços e preservar o banco | `docker compose down` |
 
-* Type: Bearer Token
+O PostgreSQL armazena os dados no volume `db_data`. As imagens enviadas ficam em `back-end/uploads`.
 
-Responses:
+## Como testar as funcionalidades
 
-* 200 OK: Estabelecimento desativado.
-* 403 Forbidden: Usuário não é o dono do estabelecimento.
-* 404 Not Found: Estabelecimento não encontrado.
+### Busca, entrega e acompanhamento
 
-### 4. Produtos
-```
-GET /api/produtos
-```
-Lista os produtos de um estabelecimento específico usando um query parameter.
+1. Entre como cliente e digite parte do nome de um restaurante ou prato na busca. Os resultados incluem os dois tipos de correspondência e ignoram acentos e diferenças entre maiúsculas e minúsculas.
+2. Selecione os itens de uma loja e abra o carrinho. Informe cidade, bairro, rua e número no cadastro, em **Minha conta > Meu endereço** ou ao finalizar o pedido.
+3. Para trocar o destino, selecione **Usar outro endereço**. Quando a compra for confirmada, o novo endereço passa a ser o padrão. Se a compra falhar, o perfil permanece igual.
+4. Acompanhe o pedido em **Meus pedidos**. Na conta do restaurante, abra **Comanda** para iniciar o preparo e concluir o pedido.
 
-Query Parameters:
+As duas telas atualizam as listas a cada dez segundos. A aba de concluídos mantém os itens, o valor e o endereço registrados na compra. Em **Estatísticas**, o restaurante consulta o faturamento e o ticket médio dos pedidos concluídos por loja.
 
-* estabelecimentoId (obrigatório): O ID do estabelecimento.
+### Cardápios personalizados
 
-    * Exemplo: /api/produtos?estabelecimentoId=1
+Entre como responsável, abra a loja e clique em **Criar cardápio**. A prévia usa os dados do restaurante e os produtos ativos. Escolha um modelo e clique em **Salvar cardápio**.
 
-Responses:
+| Modelo | Apresentação |
+| --- | --- |
+| Clássico | Capa do restaurante e lista numerada de pratos |
+| Bistrô | Fundo escuro e fotos dos pratos |
+| Galeria | Cartões com fotos dos produtos |
 
-* 200 OK: Retorna um array de produtos.
-* 400 Bad Request: estabelecimentoId não fornecido.
-```
-GET /api/produtos/:id
-```
-Busca um produto específico pelo seu ID.
+Em [Meus cardápios](http://localhost:5173/meus-cardapios), você pode abrir a versão pública, baixar o QR Code em PNG, gerar um PDF A4 ou excluir a publicação.
 
-Responses:
+- **Versão pública** — qualquer pessoa com o link pode ler o cardápio. Para fazer um pedido, o cliente precisa entrar na conta.
+- **Atualização em tempo real** — deixe o cardápio aberto em outra aba e altere o preço de um prato. A página recebe a alteração automaticamente. Salvar o mesmo modelo para a mesma loja mantém o link e o QR Code.
+- **PDF** — o WeasyPrint, incluído na imagem Docker, gera o arquivo com os dados atuais a cada download. Depois de alterar o catálogo, baixe outra cópia para imprimir.
+- **Exclusão** — excluir a publicação invalida o link e o QR Code e mantém os produtos da loja. Se publicar novamente, imprima o novo código.
 
-* 200 OK: Detalhes do produto.
-* 404 Not Found: Produto não encontrado.
+### QR Code nas mesas
 
-```
-🔐 POST /api/produtos
-```
+Para abrir o modelo personalizado sem login, gere o código em **Meus cardápios**. O botão **QR Code** no perfil da loja leva à página do restaurante, que exige login ou cadastro.
 
-Cria um novo produto. Apenas o dono do estabelecimento pode realizar esta ação.
+O sistema gera o código localmente com o endereço aberto no navegador. No celular, `localhost` aponta para o próprio aparelho. Para testar em uma rede privada de confiança, conecte os dois dispositivos à mesma rede e substitua o IP abaixo pelo endereço local do computador.
 
-Authorization:
-
-* Type: Bearer Token
-
-**Request Body:**
-```json
-{
-  "nome": "X-Burger Especial",
-  "descricao": "Pão, hambúrguer, queijo e salada",
-  "preco": 15.50,
-  "estabelecimentoId": 1
-}
-```
-Responses:
-
-* 201 Created: Produto criado com sucesso.
-* 403 Forbidden: Usuário não é o dono do estabelecimento.
-* 404 Not Found: Estabelecimento não encontrado.
-```
-🔐 PUT /api/produtos/:id
-```
-Atualiza um produto. Apenas o dono do estabelecimento pode realizar esta ação.
-
-Authorization:
-
-* Type: Bearer Token
-
-**Request Body:**
-```json
-{
-  "nome": "Super X-Burger",
-  "preco": 18.00
-}
+```bash
+CARDAPIU_IP=192.168.1.20 docker compose up -d --no-deps frontend
 ```
 
-Responses:
+Abra `http://192.168.1.20:5173` com o IP escolhido, entre na conta do restaurante e gere o QR Code novamente. O celular precisa alcançar a porta 5173. Para voltar ao acesso restrito ao computador, execute `docker compose up -d --no-deps frontend` sem a variável.
 
-* 200 OK: Produto atualizado.
-* 403 Forbidden: Usuário não é o dono.
-* 404 Not Found: Produto não encontrado.
-```
-🔐 DELETE /api/produtos/:id
-```
+## Desenvolvimento
 
-Deleta um produto. Apenas o dono do estabelecimento pode realizar esta ação.
+O [frontend](front-end/) usa React, TypeScript, Vite e Material UI. O [backend](back-end/) usa Node.js, Express, TypeScript e Prisma com PostgreSQL.
 
-Authorization:
+### Imagens da página inicial
 
-* Type: Bearer Token
+O link **Vantagens** rola suavemente até a seção de funcionalidades. Coloque as imagens em [front-end/src/assets/funcionalidades](front-end/src/assets/funcionalidades/README.md) com os nomes abaixo.
 
-Responses:
+- `cardapio-digital.png`
+- `gestao-em-tempo-real.png`
+- `aumento-nas-vendas.png`
 
-* 204 No Content: Produto deletado com sucesso.
-* 403 Forbidden: Usuário não é o dono.
-* 404 Not Found: Produto não encontrado.
+Também são aceitas as extensões `.jpg`, `.jpeg` e `.webp`. O tamanho recomendado é 1200 × 750 pixels. Na ausência de uma imagem, a página exibe a ilustração padrão. Consulte também as [fontes das fotos de demonstração](back-end/demo/fontes.txt).
+
+### Rotas principais da API
 
 ### 5. Pedidos
 ```
@@ -372,9 +337,20 @@ Responses:
 ```
 Cria um pedido para o cliente autenticado. A API verifica o modo de atendimento no momento da criação.
 
-Authorization:
+| Operação | Método e rota |
+| --- | --- |
+| Cadastrar cliente ou restaurante | `POST /api/usuarios` ou `POST /api/usuarios/restaurante` |
+| Consultar perfil e atualizar endereço | `GET /api/usuarios/profile` e `PUT /api/usuarios/profile/endereco` |
+| Listar lojas e consultar uma loja | `GET /api/estabelecimentos` e `GET /api/estabelecimentos/:id` |
+| Listar produtos da loja e buscar por nome | `GET /api/produtos?estabelecimentoId=1` e `GET /api/produtos/busca?q=peixe` |
+| Criar ou listar pedidos do cliente | `POST /api/pedidos` e `GET /api/pedidos` |
+| Cancelar pedido pendente do cliente | `PATCH /api/pedidos/:id/cancelar` |
+| Consultar comandas e atualizar o status | `GET /api/pedidos/estabelecimento?id=1` e `PATCH /api/pedidos/:id/status` |
+| Gerar prévia e salvar cardápio | `POST /api/cardapios/previa` e `POST /api/cardapios` |
+| Listar publicações e baixar PDF | `GET /api/cardapios` e `GET /api/cardapios/:codigo/pdf` |
+| Excluir publicação | `DELETE /api/cardapios/:codigo` |
 
-* Type: Bearer Token
+Para criar um pedido, substitua os identificadores do exemplo pelos da loja e de um produto ativo dela.
 
 **Delivery com endereço salvo**
 
@@ -383,10 +359,13 @@ Para informar outro endereço, inclua o objeto `endereco` descrito em [Endereço
 ```json
 {
   "estabelecimentoId": 1,
-  "itens": [
-    { "produtoId": 1, "quantidade": 2 },
-    { "produtoId": 3, "quantidade": 1 }
-  ]
+  "itens": [{ "produtoId": 1, "quantidade": 2 }],
+  "endereco": {
+    "cidade": "Fortaleza",
+    "bairro": "Meireles",
+    "rua": "Rua de Teste",
+    "numero": "100"
+  }
 }
 ```
 
@@ -427,15 +406,12 @@ Responses:
 🔐 PATCH /api/pedidos/:id/cancelar
 ```
 
-Cancela um pedido. Apenas o cliente que fez o pedido pode cancelá-lo, e somente se o status for PENDENTE.
+O pedido pode omitir `endereco` se o cliente já tiver um endereço salvo. Para atualizar o perfil diretamente, envie apenas os quatro campos internos em `PUT /api/usuarios/profile/endereco`.
 
-Authorization:
+Para gerar a prévia ou salvar o cardápio, envie `estabelecimentoId` e `modelo`. Os valores aceitos para o modelo são `CLASSICO`, `BISTRO` e `GALERIA`.
 
-* Type: Bearer Token
+### Proxy e atualização em tempo real
 
-Responses:
+Em produção, encaminhe `/api/`, `/uploads/`, `/demo/` e `/cardapio/` ao backend. Sirva `index.html` nas rotas do React. Desative o cache do cardápio público e o buffer de resposta em `/cardapio/:codigo/eventos` para permitir a entrega imediata dos eventos via Server-Sent Events (SSE).
 
-* 200 OK: Pedido cancelado com sucesso.
-* 400 Bad Request: O pedido não pode mais ser cancelado (status não é PENDENTE).
-* 403 Forbidden: Usuário não é o dono do pedido.
-* 404 Not Found: Pedido não encontrado.
+A configuração atual usa uma réplica da API. Para operar com várias réplicas, compartilhe os eventos de atualização entre os processos.

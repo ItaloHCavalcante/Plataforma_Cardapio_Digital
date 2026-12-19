@@ -1,3 +1,5 @@
+import { Atendimento, EscolherMesa } from '../../components/Atendimento';
+import { carrinhoService } from '../../services/carrinhoService';
 import QRCodeRestaurante from '../../components/QRCodeRestaurante';
 import { useState, useEffect } from 'react';
 import { Alert, Button, CircularProgress, Snackbar, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
@@ -26,6 +28,7 @@ export default function Restaurante() {
   const [falha, setFalha] = useState(false);
   const [salvando, setSalvando] = useState(false);
   const [versao, atualizar] = useState(0);
+  const [mesa, setMesa] = useState('');
   const [added, setAdded] = useState(false);
 
   useEffect(() => {
@@ -33,6 +36,8 @@ export default function Restaurante() {
     Promise.all([estabelecimentoService.buscarPorId(Number(id)), produtoService.listarPorEstabelecimento(Number(id))])
       .then(([rest, itens]) => {
         if (active) {
+          const atual = carrinhoService.obterCarrinho()[0];
+          setMesa(!rest.deliveryAtivo && atual?.estabelecimentoId === rest.id && atual.mesa && rest.mesas.includes(atual.mesa) ? atual.mesa : '');
           setRestaurante(rest);
           setProdutos(itens);
         }
@@ -97,6 +102,14 @@ export default function Restaurante() {
         {gerencia && acoes(restaurante)}
       </div>
     </section>
+    {dono && <Atendimento key={restaurante.id} loja={restaurante} onSave={setRestaurante} />}
+    {cliente && !restaurante.deliveryAtivo && <section className="panel fields" style={{ marginTop: 16 }}>
+      <h2>Pedido na mesa</h2>
+      <EscolherMesa mesas={restaurante.mesas} valor={mesa} onChange={valor => {
+        setMesa(valor);
+        carrinhoService.selecionarMesa(restaurante.id, valor);
+      }} />
+    </section>}
     <div className="section-title">
       <h2>Cardápio</h2>
       {dono && <div className="menu-create">
@@ -115,7 +128,7 @@ export default function Restaurante() {
           <strong>{moeda(item.preco)}</strong>
           {gerencia && acoes(item)}
         </div>
-        {cliente && <button className="order-add" type="button" aria-label={'Pedir ' + item.nome} onClick={() => setProduto(item)}><Add /></button>}
+        {cliente && <button className="order-add" disabled={!restaurante.deliveryAtivo && !mesa} type="button" aria-label={'Pedir ' + item.nome} onClick={() => setProduto(item)}><Add /></button>}
       </article>)}
     </div>
     <Dialog open={!!exclusao} onClose={() => !salvando && excluir(undefined)}>
@@ -130,7 +143,7 @@ export default function Restaurante() {
         <Button variant="contained" color="error" disabled={salvando} onClick={confirmar}>Excluir</Button>
       </DialogActions>
     </Dialog>
-    {produto && <ModalFazerPedido produto={produto} estabelecimentoId={restaurante.id}
+    {produto && <ModalFazerPedido produto={produto} mesa={mesa || undefined} estabelecimentoId={restaurante.id}
       onClose={() => setProduto(null)} onAdded={() => setAdded(true)} />}
     <Snackbar open={added} onClose={() => setAdded(false)} autoHideDuration={4000} message="Item adicionado" action={<Button component={Link} to="/finalizar-pedido">Ver carrinho</Button>} />
   </>;

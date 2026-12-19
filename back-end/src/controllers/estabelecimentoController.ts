@@ -2,6 +2,15 @@ import { avisarCardapios } from '../cardapios/eventos';
 import { Request, Response } from 'express';
 import { EstabelecimentoService } from '../services/estabelecimentoService';
 
+import { z } from 'zod';
+
+const atendimentoSchema = z.object({
+    deliveryAtivo: z.boolean().optional(),
+    mesas: z.array(z.string().trim().min(1).max(40)).refine(
+        mesas => new Set(mesas.map(m => m.toLowerCase())).size === mesas.length
+    ).optional(),
+});
+
 const estabelecimentoService = new EstabelecimentoService();
 
 interface AuthRequest extends Request {
@@ -41,10 +50,14 @@ export class EstabelecimentoController {
         if (!req.user) {
             return res.status(401).json({ message: 'Acesso não autorizado.' });
         }
+        const atendimento = atendimentoSchema.safeParse(req.body);
+        if (!atendimento.success) {
+            return res.status(400).json({ message: 'Confira o delivery e use mesas distintas com 1 a 40 caracteres.' });
+        }
         const usuarioDonoId = req.user.id;
 
         try {
-            const estabelecimento = await estabelecimentoService.update(id, { nome, endereco, cnpj, descricao, capaUrl }, usuarioDonoId);
+            const estabelecimento = await estabelecimentoService.update(id, { nome, endereco, cnpj, descricao, capaUrl, ...atendimento.data }, usuarioDonoId);
             avisarCardapios(estabelecimento.id);
             return res.status(200).json(estabelecimento);
         } catch (error) {

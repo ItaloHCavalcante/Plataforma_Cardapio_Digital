@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Alert, CircularProgress } from '@mui/material';
 import Dish from '@mui/icons-material/RestaurantMenu';
-import RestauranteCard from '../../components/RestauranteCard/restauranteCard';
+import RestauranteCard, { LinkRestaurante } from '../../components/RestauranteCard/restauranteCard';
 import { foto, moeda } from '../../components/display';
 import { estabelecimentoService, type Estabelecimento } from '../../services/estabelecimentoService';
 import { produtoService, type Produto } from '../../services/produtoService';
@@ -34,7 +34,7 @@ function Resultados({ termo }: { termo: string }) {
 
   const busca = normalizar(termo);
   const restaurantes = lista.filter(r => normalizar(r.nome).includes(busca));
-  const nomes = new Map(lista.map(r => [r.id, r.nome]));
+  const lojas = new Map(lista.map(r => [r.id, r]));
 
   return <>
     <Link className="back" to="/dashboard">← Restaurantes</Link>
@@ -48,15 +48,18 @@ function Resultados({ termo }: { termo: string }) {
     {itens.length > 0 && <section>
       <h2 className="section-title">Itens do cardápio ({itens.length})</h2>
       <div className="dishes">
-        {itens.map(item => <Link className="panel dish result" key={item.id}
-          to={'/restaurante/' + item.estabelecimentoId + '#item-' + item.id}>
-          <div className="cover">{item.imagemUrl ? <img src={foto(item.imagemUrl)} alt="" /> : <Dish />}</div>
-          <div className="details">
-            <h3>{item.nome}</h3>
-            <p>{nomes.get(item.estabelecimentoId)}</p>
-            <strong>{moeda(item.preco)}</strong>
-          </div>
-        </Link>)}
+        {itens.map(item => {
+          const loja = lojas.get(item.estabelecimentoId);
+          if (!loja) return null;
+          return <LinkRestaurante className="panel dish result" key={item.id} loja={loja} hash={'#item-' + item.id}>
+              <div className="cover">{item.imagemUrl ? <img src={foto(item.imagemUrl)} alt="" /> : <Dish />}</div>
+              <div className="details">
+                <h3>{item.nome}</h3>
+                <p>{loja.nome}{!loja.deliveryAtivo && ' · Delivery desativado'}</p>
+                <strong>{moeda(item.preco)}</strong>
+              </div>
+            </LinkRestaurante>;
+        })}
       </div>
     </section>}
     {!restaurantes.length && !itens.length && <div className="panel empty">

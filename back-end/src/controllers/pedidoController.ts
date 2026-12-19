@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { enderecoSchema } from '../validators/userValidator';
 import { StatusPedido } from '../../generated/prisma';
-import { PedidoService } from '../services/pedidoService';
+import { DestinoInvalido, PedidoService } from '../services/pedidoService';
 
 const pedidoService = new PedidoService();
 
@@ -12,7 +12,7 @@ interface AuthRequest extends Request {
 export class PedidoController {
 
     async create(req: AuthRequest, res: Response): Promise<Response> {
-        const { estabelecimentoId, itens } = req.body;
+        const { estabelecimentoId, itens, mesa } = req.body;
         const entrega = enderecoSchema.optional().safeParse(req.body.endereco);
         if (!entrega.success) {
             return res.status(400).json({ message: 'Preencha cidade, bairro, rua e número para a entrega.' });
@@ -28,11 +28,11 @@ export class PedidoController {
        }
 
         try {
-            const novoPedido = await pedidoService.createPedido({ usuarioId, estabelecimentoId, itens, endereco: entrega.data });
+            const novoPedido = await pedidoService.createPedido({ usuarioId, estabelecimentoId, itens, mesa, endereco: entrega.data });
             return res.status(201).json(novoPedido);
         } catch (error) {
-            if (error instanceof Error && error.message === 'Endereço não cadastrado.') {
-                return res.status(400).json({ message: 'Cadastre um endereço ou informe outro para este pedido.' });
+            if (error instanceof DestinoInvalido) {
+                return res.status(400).json({ message: error.message });
             }
 
             if (error instanceof Error) {

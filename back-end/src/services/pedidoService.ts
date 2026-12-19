@@ -12,19 +12,32 @@ interface PedidoCreateInput {
     estabelecimentoId: number;
     itens: ItemInput[];
     endereco?: Endereco;
+    mesa?: string;
 }
+
+export class DestinoInvalido extends Error {}
 
 export class PedidoService {
 
     async createPedido(data: PedidoCreateInput): Promise<Pedido> {
         
-        const { usuarioId, estabelecimentoId, itens, endereco } = data;
+        const { usuarioId, estabelecimentoId, itens, endereco, mesa } = data;
         
         const novoPedido = await prisma.$transaction(async (tx) => {
-            const entrega = endereco ?? await tx.enderecoCliente.findUnique({ where: { usuarioId } });
-            if (!entrega) throw new Error('Endereço não cadastrado.');
-            // O endereço do pedido permanece igual mesmo após uma edição do perfil.
-            const destino = `${entrega.rua}, ${entrega.numero} — ${entrega.bairro}, ${entrega.cidade}`;
+            const loja = await tx.estabelecimento.findUnique({
+                where: { id: estabelecimentoId, ativo: true },
+                select: { deliveryAtivo: true, mesas: true },
+            });
+            if (!loja) throw new DestinoInvalido('Restaurante indisponível.');
+            let destino: string | null = null;
+            if (loja.deliveryAtivo) {
+                if (mesa !== undefined) throw new DestinoInvalido('O restaurante está em delivery. Atualize o carrinho.');
+                const entrega = endereco ?? await tx.enderecoCliente.findUnique({ where: { usuarioId } });
+                if (!entrega) throw new DestinoInvalido('Cadastre um endereço ou informe outro para este pedido.');
+                destino = `${entrega.rua}, ${entrega.numero} — ${entrega.bairro}, ${entrega.cidade}`;
+            } else if (endereco || !mesa || !loja.mesas.includes(mesa)) {
+                throw new DestinoInvalido('Delivery desativado. Atualize o carrinho e escolha uma mesa disponível.');
+            }
             let totalGeral = 0;
             const itensDoPedidoParaCriar = [];
 
@@ -53,6 +66,7 @@ export class PedidoService {
                     usuarioId: usuarioId,
                     estabelecimentoId: estabelecimentoId,
                     endereco: destino,
+                    mesa,
                     total: totalGeral,
                     status: StatusPedido.PENDENTE,
                 }

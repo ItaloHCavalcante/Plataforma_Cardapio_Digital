@@ -92,7 +92,7 @@ function Pedidos({ id }: { id?: number }) {
         </div>
         <time dateTime={p.createdAt}>Pedido em {dataHora.format(new Date(p.createdAt))}</time>
         {historico && <time dateTime={p.updatedAt}>Concluído em {dataHora.format(new Date(p.updatedAt))}</time>}
-        <p><strong>{loja ? p.usuario?.nome : p.estabelecimento?.nome}</strong><br />{p.endereco}</p>
+        <p><strong>{loja ? p.usuario?.nome : p.estabelecimento?.nome}</strong><br />{p.mesa ? 'Mesa ' + p.mesa : p.endereco}</p>
         <ul>{p.itens.map(item => <li className="line" key={item.id}>
           <span>{item.quantidade} × {item.produto.nome}</span>
           <span>{moeda(item.quantidade * item.precoUnitario)}</span>

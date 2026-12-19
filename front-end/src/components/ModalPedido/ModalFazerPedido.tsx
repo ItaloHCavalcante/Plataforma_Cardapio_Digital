@@ -10,13 +10,19 @@ interface Props {
   onAdded: () => void;
   produto: Produto;
   estabelecimentoId: number;
+  mesa?: string;
 }
 
-export default function ModalFazerPedido({ onClose, onAdded, produto, estabelecimentoId }: Props) {
+export default function ModalFazerPedido({ onClose, onAdded, produto, estabelecimentoId, mesa }: Props) {
   const [quantidade, setQuantidade] = useState(1);
   function adicionar() {
     const { id, nome, preco, imagemUrl } = produto;
-    carrinhoService.adicionarItem({ id, nome, preco: Number(preco), quantidade, imagemUrl: imagemUrl || '', estabelecimentoId });
+    const atual = carrinhoService.obterCarrinho()[0];
+    if (atual && atual.estabelecimentoId !== estabelecimentoId) {
+      if (!window.confirm('O carrinho contém itens de outro restaurante. Deseja substituí-los?')) return;
+      carrinhoService.limparCarrinho();
+    }
+    carrinhoService.adicionarItem({ id, nome, preco: Number(preco), quantidade, imagemUrl: imagemUrl || '', estabelecimentoId, mesa });
     onAdded();
     onClose();
   }
